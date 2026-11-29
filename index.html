@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B241B" />
+  <title>PROXIMA — Intelligence Beyond Connectivity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Noto+Naskh+Arabic:wght@400..700&family=Noto+Sans+Bengali:wght@400..700&family=Noto+Sans+Devanagari:wght@400..700&family=Noto+Sans+JP:wght@400..700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --forest-deep: #123B2A;
+      --forest-dark: #0B241B;
+      --green-fresh: #77B84A;
+      --sage: #E7EFE5;
+      --offwhite: #F7F8F3;
+      --surface: #FFFFFF;
+      --surface-subtle: #F2F5EE;
+      --charcoal: #18251E;
+      --text-secondary: #43564B;
+      --text-muted: #687A6F;
+      --border-subtle: rgba(18, 59, 42, 0.12);
+      --border-strong: rgba(18, 59, 42, 0.24);
+      --amber-bg: #FBF5E6;
+      --amber-border: #E5CE93;
+      --amber-text: #6E4F10;
+      --sidebar-w: 256px;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'DM Sans', 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Naskh Arabic', 'Noto Sans JP', system-ui, sans-serif;
+      --base-size: 15.5px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+    html[data-font-scale="large"] { --base-size: 17.5px; }
+    html[data-font-scale="xlarge"] { --base-size: 19.5px; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--offwhite); color: var(--charcoal);
+      font-family: var(--font-body); font-size: var(--base-size);
+      line-height: 1.58; overflow-x: clip;
+    }
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell { --active-w: var(--sidebar-w); min-height: 100dvh; position: relative; }
+    .app-shell.collapsed { --active-w: 72px; }
+
+    /* Fixed Left Sidebar + Visible Custom Scrollbar + Collapse Toggle */
+    .sidebar {
+      position: fixed; top: 0; bottom: 0; inset-inline-start: 0;
+      width: var(--active-w); height: 100dvh;
+      background: var(--forest-dark); color: #EDF3EC;
+      display: flex; flex-direction: column;
+      border-inline-end: 1px solid rgba(231, 239, 229, 0.14);
+      z-index: 60; transition: width 180ms ease;
+    }
+    .sidebar-scroll {
+      flex: 1; height: 100%; overflow-y: scroll; overflow-x: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 1.25rem 0.9rem 1.25rem 1.05rem;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(119, 184, 74, 0.72) rgba(231, 239, 229, 0.08);
+    }
+    .app-shell.collapsed .sidebar-scroll { padding: 1.15rem 0.5rem; align-items: center; }
+    .sidebar-scroll::-webkit-scrollbar { width: 8px; }
+    .sidebar-scroll::-webkit-scrollbar-track { background: rgba(231, 239, 229, 0.08); border-radius: 99px; margin-block: 6px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(119, 184, 74, 0.68); border-radius: 99px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb:hover { background: #77B84A; }
+
+    .edge-handle {
+      position: absolute; top: 72px; inset-inline-end: -13px;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--forest-deep); color: #FFF;
+      border: 1.5px solid var(--green-fresh);
+      display: grid; place-items: center; padding: 0; z-index: 65;
+      box-shadow: 0 3px 10px rgba(11, 36, 27, 0.3); font-weight: 700;
+    }
+    .edge-handle:hover { background: var(--green-fresh); color: var(--forest-dark); }
+
+    .brand-block {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      padding: 0.15rem 0.25rem 1.15rem; border-bottom: 1px solid rgba(231, 239, 229, 0.1); width: 100%;
+    }
+    .app-shell.collapsed .brand-block { flex-direction: column; gap: 0.6rem; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--forest-deep); border: 1px solid rgba(119, 184, 74, 0.38);
+      display: grid; place-items: center; flex-shrink: 0; color: var(--green-fresh); font-size: 1.2rem;
+    }
+    .brand-title { font-weight: 700; font-size: 1.06rem; letter-spacing: 0.08em; color: #FFF; }
+    .brand-tagline { font-size: 0.72rem; color: rgba(231, 239, 229, 0.68); line-height: 1.28; margin-top: 2px; }
+    .icon-btn-dark {
+      background: rgba(231, 239, 229, 0.08); border: 1px solid rgba(231, 239, 229, 0.16);
+      color: #EDF3EC; border-radius: 8px; padding: 0.32rem 0.48rem; font-size: 0.82rem;
+    }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 0.32rem; margin-top: 1.1rem; width: 100%; }
+    .nav-link {
+      display: flex; align-items: center; gap: 0.72rem; width: 100%;
+      padding: 0.68rem 0.8rem; border: 1px solid transparent; border-radius: var(--radius-sm);
+      background: transparent; color: rgba(231, 239, 229, 0.82);
+      font-weight: 500; font-size: 0.92rem; text-align: start;
+    }
+    .app-shell.collapsed .nav-link { justify-content: center; padding: 0.68rem 0.45rem; }
+    .nav-link:hover { background: rgba(231, 239, 229, 0.08); color: #FFF; }
+    .nav-link.active { background: var(--forest-deep); color: #FFF; border-color: rgba(119, 184, 74, 0.45); }
+    .sidebar-footer {
+      margin-top: 1.25rem; background: rgba(18, 59, 42, 0.62);
+      border: 1px solid rgba(231, 239, 229, 0.12); border-radius: var(--radius-md);
+      padding: 0.85rem; font-size: 0.78rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.on { background: var(--green-fresh); box-shadow: 0 0 0 3px rgba(119, 184, 74, 0.22); }
+    .dot.warn { background: #E09F3E; }
+    .dot.off { background: rgba(231, 239, 229, 0.4); }
+
+    /* Workspace */
+    .workspace {
+      margin-inline-start: var(--active-w); width: calc(100% - var(--active-w));
+      min-height: 100dvh; display: flex; flex-direction: column; transition: margin 180ms ease, width 180ms ease;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 45;
+      background: rgba(247, 248, 243, 0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.7rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .mobile-menu-btn {
+      display: none; align-items: center; gap: 0.4rem;
+      padding: 0.4rem 0.7rem; border-radius: 8px; border: none;
+      background: var(--forest-dark); color: #FFF; font-weight: 600; font-size: 0.82rem;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.42rem;
+      padding: 0.34rem 0.72rem; border-radius: 999px; font-size: 0.77rem; font-weight: 600;
+      border: 1px solid var(--border-subtle); background: var(--surface); color: var(--charcoal); white-space: nowrap;
+    }
+    .offline-bar {
+      background: var(--amber-bg); border-bottom: 1px solid var(--amber-border); color: var(--amber-text);
+      padding: 0.6rem 1.5rem; font-size: 0.86rem; display: none; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .offline-bar.show { display: flex; }
+    .main-area { flex: 1; width: 100%; max-width: 1180px; margin-inline: auto; padding: 1.65rem 1.45rem 3.5rem; }
+
+    .hero {
+      background: var(--forest-deep); color: #F7F8F3; border-radius: var(--radius-lg);
+      padding: 1.9rem 2.1rem; border: 1px solid var(--forest-dark);
+    }
+    .hero-eyebrow { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--green-fresh); font-weight: 700; margin-bottom: 0.55rem; }
+    .hero-title { font-family: var(--font-display); font-size: clamp(1.5rem, 2.5vw, 2.15rem); color: #FFF; margin-bottom: 0.55rem; }
+    .hero-sub { color: rgba(247, 248, 243, 0.84); max-width: 65ch; font-size: 0.94rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.3rem; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.6rem 1.05rem; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.89rem; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--forest-deep); color: #FFF; }
+    .btn-primary:hover { background: var(--forest-dark); }
+    .btn-accent { background: var(--green-fresh); color: var(--forest-dark); }
+    .btn-secondary { background: var(--surface); color: var(--charcoal); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--sage); }
+
+    .arch-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+      margin-top: 1.2rem; overflow: hidden;
+    }
+    .arch-cell { padding: 0.95rem 1.05rem; border-inline-end: 1px solid var(--border-subtle); }
+    .arch-cell:last-child { border-inline-end: none; }
+    .arch-label { font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; }
+    .arch-val { font-weight: 700; font-size: 0.92rem; margin-top: 0.25rem; display: flex; align-items: center; gap: 0.4rem; }
+    .arch-meta { font-size: 0.77rem; color: var(--text-secondary); margin-top: 0.2rem; }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.35rem; margin-top: 1.45rem; align-items: start; }
+    .panel { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem 1.35rem; }
+    .panel-sage { background: var(--sage); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+    .panel-title { font-weight: 700; font-size: 1.02rem; }
+
+    .input, .select, .textarea {
+      width: 100%; padding: 0.6rem 0.82rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--charcoal); outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--forest-deep); box-shadow: 0 0 0 3px rgba(119, 184, 74, 0.2); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.24rem 0.6rem;
+      border-radius: 6px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .badge-local { background: var(--sage); color: var(--forest-deep); border: 1px solid rgba(18, 59, 42, 0.2); }
+    .badge-cloud { background: var(--forest-deep); color: #FFF; }
+    .badge-warn { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+
+    .chat-wrap { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.15rem; min-height: 540px; }
+    .chat-box { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); display: flex; flex-direction: column; height: 72dvh; min-height: 500px; }
+    .chat-msgs { flex: 1; overflow-y: auto; padding: 1.2rem; display: flex; flex-direction: column; gap: 0.95rem; }
+    .msg-row { display: flex; flex-direction: column; max-width: 86%; }
+    .msg-row.user { align-self: flex-end; }
+    .msg-row.assistant { align-self: flex-start; }
+    .msg-bubble { padding: 0.9rem 1.1rem; border-radius: var(--radius-md); overflow-wrap: anywhere; }
+    .msg-row.user .msg-bubble { background: var(--forest-deep); color: #FFF; }
+    .msg-row.assistant .msg-bubble { background: var(--offwhite); border: 1px solid var(--border-subtle); }
+    .msg-bubble h3 { font-size: 0.98rem; color: var(--forest-deep); margin-bottom: 0.45rem; }
+    .msg-bubble ul { margin: 0.35rem 0 0.55rem; padding-inline-start: 1.25rem; }
+    .msg-bubble li { margin-bottom: 0.25rem; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(11, 36, 27, 0.22); z-index: 9990; display: none; }
+    .modal-backdrop.open { display: block; }
+    .lang-modal {
+      position: fixed; top: 58px; inset-inline-end: 18px; width: min(380px, calc(100vw - 24px));
+      max-height: min(510px, calc(100dvh - 80px)); background: var(--surface);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+      box-shadow: 0 20px 48px rgba(11, 36, 27, 0.25); z-index: 9999;
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .lang-modal.open { display: flex; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-subtle); padding: 4px; border-radius: 8px; }
+    .tab-btn { border: none; border-radius: 6px; padding: 0.4rem; font-size: 0.78rem; font-weight: 600; background: transparent; color: var(--text-secondary); }
+    .tab-btn.active { background: var(--surface); color: var(--forest-deep); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .lang-list { flex: 1; overflow-y: auto; padding: 0.45rem; display: flex; flex-direction: column; gap: 2px; }
+    .lang-item {
+      display: flex; justify-content: space-between; align-items: center; width: 100%;
+      padding: 0.5rem 0.65rem; border: none; border-radius: 7px; background: transparent; text-align: start; font-size: 0.86rem;
+    }
+    .lang-item:hover { background: var(--surface-subtle); }
+    .lang-item.selected { background: var(--sage); font-weight: 600; }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(11, 36, 27, 0.48); z-index: 9500; }
+
+    @media (max-width: 1080px) {
+      .arch-strip { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .chat-wrap { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) and (min-width: 521px) { :root { --sidebar-w: 220px; } }
+    @media (max-width: 520px) {
+      .workspace { margin-inline-start: 0 !important; width: 100% !important; }
+      .mobile-menu-btn { display: inline-flex; }
+      .edge-handle, .hide-mobile { display: none !important; }
+      .sidebar { width: min(284px, 86vw) !important; z-index: 9600; transform: translateX(-105%); transition: transform 200ms ease; }
+      html[dir="rtl"] .sidebar { transform: translateX(105%); }
+      .sidebar.drawer-open { transform: translateX(0); }
+      .drawer-backdrop.open { display: block; }
+      .arch-strip { grid-template-columns: 1fr; }
+      .main-area { padding: 1.15rem 0.9rem 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleMobileDrawer(false)"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <button type="button" class="edge-handle" onclick="toggleSidebarCollapse()" title="Collapse / Expand Sidebar" id="edgeHandleBtn">‹</button>
+      <div class="sidebar-scroll">
+        <div>
+          <div class="brand-block">
+            <div style="display:flex;align-items:center;gap:0.65rem;cursor:pointer" onclick="navigate('dashboard')">
+              <div class="brand-mark">🌱</div>
+              <div class="brand-text">
+                <div class="brand-title">PROXIMA</div>
+                <div class="brand-tagline" id="uiTagline">Intelligence Beyond Connectivity</div>
+              </div>
+            </div>
+            <button type="button" class="icon-btn-dark hide-mobile" onclick="toggleSidebarCollapse()" title="Toggle Sidebar">⇄</button>
+          </div>
+          <nav class="sidebar-nav" id="sidebarNav"></nav>
+        </div>
+        <div class="sidebar-footer" id="sidebarFooter"></div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button type="button" class="mobile-menu-btn" onclick="toggleMobileDrawer(true)">☰ PROXIMA</button>
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap" id="topTelemetry"></div>
+        <div style="margin-inline-start:auto">
+          <button type="button" class="pill" onclick="toggleLangModal(true)" id="langTriggerBtn"></button>
+        </div>
+      </header>
+
+      <div id="offlineBar" class="offline-bar">
+        <span>You're offline. PROXIMA can still help with supported local tasks and saved agricultural knowledge.</span>
+        <button type="button" class="btn btn-secondary" style="padding:0.28rem 0.7rem;font-size:0.78rem" onclick="navigate('knowledge')">Knowledge</button>
+      </div>
+
+      <main class="main-area" id="mainView"></main>
+    </div>
+  </div>
+
+  <div id="langBackdrop" class="modal-backdrop" onclick="toggleLangModal(false)"></div>
+  <div id="langModal" class="lang-modal" role="dialog" aria-label="Language Preferences">
+    <div style="padding:0.85rem;border-bottom:1px solid var(--border-subtle)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem">
+        <strong style="font-size:0.88rem">Language Preferences</strong>
+        <button type="button" style="background:none;border:none;font-size:1rem" onclick="toggleLangModal(false)">✕</button>
+      </div>
+      <div class="tabs" style="margin-bottom:0.55rem">
+        <button type="button" class="tab-btn active" id="tabInterface" onclick="switchLangTab('interface')">Interface Language</button>
+        <button type="button" class="tab-btn" id="tabConversation" onclick="switchLangTab('conversation')">AI Conversation</button>
+      </div>
+      <div id="convModeSubBar" style="display:none;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:0.55rem"></div>
+      <input type="text" class="input" id="langSearchInput" placeholder="Search world languages..." oninput="renderLangList()" style="padding:0.48rem 0.75rem;font-size:0.85rem" />
+    </div>
+    <div class="lang-list" id="langList"></div>
+    <div style="padding:0.5rem 0.85rem;background:var(--surface-subtle);border-top:1px solid var(--border-subtle);font-size:0.74rem;color:var(--text-secondary)" id="langFooterNote"></div>
+  </div>
+
+  <script>
+    const LANGUAGES = [
+      { code: 'en', name: 'English', native: 'English', dir: 'ltr' },
+      { code: 'bn', name: 'Bangla', native: 'বাংলা', dir: 'ltr' },
+      { code: 'hi', name: 'Hindi', native: 'हिन्दी', dir: 'ltr' },
+      { code: 'ur', name: 'Urdu', native: 'اردو', dir: 'rtl' },
+      { code: 'ar', name: 'Arabic', native: 'العربية', dir: 'rtl' },
+      { code: 'es', name: 'Spanish', native: 'Español', dir: 'ltr' },
+      { code: 'fr', name: 'French', native: 'Français', dir: 'ltr' },
+      { code: 'pt', name: 'Portuguese', native: 'Português', dir: 'ltr' },
+      { code: 'zh', name: 'Chinese', native: '中文', dir: 'ltr' },
+      { code: 'ja', name: 'Japanese', native: '日本語', dir: 'ltr' },
+      { code: 'ko', name: 'Korean', native: '한국어', dir: 'ltr' },
+      { code: 'id', name: 'Indonesian', native: 'Bahasa Indonesia', dir: 'ltr' },
+      { code: 'ms', name: 'Malay', native: 'Bahasa Melayu', dir: 'ltr' },
+      { code: 'tr', name: 'Turkish', native: 'Türkçe', dir: 'ltr' },
+      { code: 'de', name: 'German', native: 'Deutsch', dir: 'ltr' },
+      { code: 'ru', name: 'Russian', native: 'Русский', dir: 'ltr' },
+      { code: 'th', name: 'Thai', native: 'ไทย', dir: 'ltr' },
+      { code: 'vi', name: 'Vietnamese', native: 'Tiếng Việt', dir: 'ltr' },
+      { code: 'ne', name: 'Nepali', native: 'नेपाली', dir: 'ltr' },
+      { code: 'ta', name: 'Tamil', native: 'தமிழ்', dir: 'ltr' },
+      { code: 'te', name: 'Telugu', native: 'తెలుగు', dir: 'ltr' },
+      { code: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ', dir: 'ltr' }
+    ];
+
+    const UI_TEXT = {
+      en: { tagline: 'Intelligence Beyond Connectivity', hero: 'Agricultural intelligence, wherever you are.', sub: 'Adaptive on-device and cloud agronomy built for field reality—supporting crops, soil, water, and plant health across languages and connectivity conditions.', dashboard: 'Dashboard', scanner: 'Crop Scanner', assistant: 'AI Assistant', history: 'Crop History', knowledge: 'Knowledge', settings: 'Settings', uiLbl: 'UI', aiLbl: 'AI Reply', send: 'Send', newChat: 'New Conversation' },
+      bn: { tagline: 'সংযোগের সীমানা ছাড়িয়ে কৃষি বুদ্ধিমত্তা', hero: 'কৃষি বুদ্ধিমত্তা, আপনি যেখানেই থাকুন।', sub: 'অন-ডিভাইস ও ক্লাউড AI-এর সমন্বয়ে তৈরি কৃষি সহায়তা—ফসল, মাটি ও উদ্ভিদ স্বাস্থ্যের নির্ভরযোগ্য পরামর্শ।', dashboard: 'ড্যাশবোর্ড', scanner: 'ফসল স্ক্যানার', assistant: 'কৃষি AI সহকারী', history: 'ফসলের ইতিহাস', knowledge: 'কৃষি জ্ঞানভাণ্ডার', settings: 'সেটিংস', uiLbl: 'ইন্টারফেস', aiLbl: 'AI উত্তর', send: 'পাঠান', newChat: 'নতুন কথোপকথন' },
+      hi: { tagline: 'कनेक्टिविटी से परे कृषि बुद्धिमत्ता', hero: 'कृषि बुद्धिमत्ता, आप जहाँ भी हों।', sub: 'ऑन-डिवाइस और क्लाउड AI का समन्वय—फसल, मिट्टी और सिंचाई के लिए व्यावहारिक मार्गदर्शन।', dashboard: 'डैशबोर्ड', scanner: 'फसल स्कैनर', assistant: 'AI सहायक', history: 'फसल इतिहास', knowledge: 'कृषि ज्ञान', settings: 'सेटिंग्स', uiLbl: 'इंटरफ़ेस', aiLbl: 'AI उत्तर', send: 'भेजें', newChat: 'नई बातचीत' },
+      ar: { tagline: 'ذكاء زراعي يتجاوز حدود الاتصال', hero: 'ذكاء زراعي، أينما كنت.', sub: 'منصة تجمع بين المعالجة المحلية والسحابية لدعم المزارعين في صحة المحاصيل والتربة والري.', dashboard: 'لوحة التحكم', scanner: 'فاحص المحاصيل', assistant: 'المساعد الذكي', history: 'سجل المحاصيل', knowledge: 'المعرفة الزراعية', settings: 'الإعدادات', uiLbl: 'الواجهة', aiLbl: 'رد الذكاء', send: 'إرسال', newChat: 'محادثة جديدة' },
+      es: { tagline: 'Inteligencia más allá de la conectividad', hero: 'Inteligencia agrícola, estés donde estés.', sub: 'IA híbrida local y en la nube para orientar sobre cultivos, suelo, riego y sanidad vegetal.', dashboard: 'Panel', scanner: 'Escáner de Cultivos', assistant: 'Asistente IA', history: 'Historial', knowledge: 'Conocimiento', settings: 'Ajustes', uiLbl: 'Interfaz', aiLbl: 'Respuesta IA', send: 'Enviar', newChat: 'Nueva conversación' }
+    };
+
+    const KNOWLEDGE_BASE = [
+      { id: 'kb-yellow', cat: 'Plant Nutrition', ref: 'IRRI & BRRI Nutrient Guidelines', title: 'Diagnosing Leaf Yellowing (Chlorosis) in Rice & Crops', titleBn: 'ধান ও ফসলে পাতা হলুদ হওয়া (ক্লোরোসিস) নির্ণয় ও করণীয়', summary: 'Uniform yellowing on older lower leaves typically suggests nitrogen shortage, whereas pale young upper leaves often point to zinc, sulfur, or iron deficiency—or root waterlogging.', practices: ['Check whether older bottom leaves or younger top leaves turned yellow first.', 'Use a Leaf Color Chart (LCC) before split urea top-dressing.', 'Inspect roots (white/firm vs black/rotted) and drain stagnant water.', 'Avoid heavy urea if active leaf lesions or bacterial blight streaks are visible.'] },
+      { id: 'kb-awd', cat: 'Water', ref: 'IRRI & DAE Safe AWD Protocol', title: 'Safe Alternate Wetting and Drying (AWD) Irrigation', titleBn: 'ধান চাষে সাশ্রয়ী পর্যায়ক্রমিক ভেজানো ও শুকানো (AWD) সেচ', summary: 'Using a 15 cm perforated field water tube saves 15–25% irrigation water while strengthening rice roots.', practices: ['Start AWD 10–15 days after transplanting.', 'Re-irrigate to 3–5 cm standing water when tube water drops 15 cm below soil surface.', 'Keep 3–5 cm shallow water continuously during flowering.'] },
+      { id: 'kb-soil', cat: 'Soil', ref: 'FAO & BARC Guide', title: 'Soil Organic Matter, pH Balance & Drainage', titleBn: 'মাটির জৈব পদার্থ, পিএইচ (pH) ও গঠন রক্ষা', summary: 'Productive soils aim for >2% organic matter and pH 5.8–7.2 so nutrients stay plant-available.', practices: ['Mix decomposed compost or manure 2–3 weeks before planting.', 'Never mix agricultural lime directly with urea at the same time.'] },
+      { id: 'kb-ipm', cat: 'Pest Management', ref: 'FAO IPM Guidelines', title: 'Integrated Pest Management (IPM): Scouting Before Spraying', titleBn: 'সমন্বিত বালাই ব্যবস্থাপনা (IPM)', summary: 'Protect beneficial predators (spiders, ladybird beetles) by scouting weekly instead of calendar spraying.', practices: ['Use bird perches in paddy and pheromone/sticky traps in vegetables.', 'Avoid broad-spectrum sprays in the first 30–40 days after rice transplanting.'] }
+    ];
+
+    const state = {
+      view: 'dashboard',
+      collapsed: false,
+      langTab: 'interface',
+      isOnline: navigator.onLine,
+      weather: null,
+      cloud: { verified: false, model: 'gemini-2.5-flash', apiKey: '', statusText: 'Not Configured', error: 'No verified API key in current session.' },
+      settings: JSON.parse(localStorage.getItem('proxima_gh_settings') || 'null') || {
+        uiLang: 'en', convMode: 'auto', convLang: 'en', aiPref: 'automatic', fontScale: 'normal'
+      },
+      threads: JSON.parse(localStorage.getItem('proxima_gh_threads') || 'null') || [{ id: 't1', title: 'New Conversation', messages: [] }],
+      activeThreadId: 't1',
+      history: JSON.parse(localStorage.getItem('proxima_gh_history') || '[]'),
+      scanner: { crop: 'Rice (Paddy)', notes: '', img: '', isSample: false, result: null },
+      kbQuery: '', kbSelectedId: 'kb-yellow'
+    };
+
+    function persist() {
+      localStorage.setItem('proxima_gh_settings', JSON.stringify(state.settings));
+      localStorage.setItem('proxima_gh_threads', JSON.stringify(state.threads.slice(0, 20)));
+      localStorage.setItem('proxima_gh_history', JSON.stringify(state.history.slice(0, 20)));
+    }
+    function getLang(code) { return LANGUAGES.find(l => l.code === code) || { code, name: code.toUpperCase(), native: code, dir: 'ltr' }; }
+    function ui() { return { ...UI_TEXT.en, ...(UI_TEXT[state.settings.uiLang] || {}) }; }
+    function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function formatMarkdown(md) {
+      return escapeHtml(md)
+        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/^- (.+)$/gm, '<li>$1</li>')
+        .replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`)
+        .replace(/\n\n/g, '<br><br>');
+    }
+
+    function normalizeInput(raw) {
+      const orig = (raw || '').trim();
+      if (!orig) return { orig, norm: '', corrected: false, unclear: true };
+      const s = orig
+        .replace(/(^|\s),e(?=\s|$|[?.!])/gi, '$1me')
+        .replace(/\babotu\b|\babt\b/gi, 'about')
+        .replace(/\bhelo\b|\bhllo\b/gi, 'hello')
+        .replace(/\brcie\b|\brise\b/gi, 'rice')
+        .replace(/\bleav\b|\blefs\b|\blaef\b/gi, 'leaves')
+        .replace(/\byello\b|\byelow\b|\byllow\b/gi, 'yellow')
+        .replace(/\bcops\b|\bcorps\b|\bcrp\b/gi, 'crops')
+        .replace(/\btomto\b|\btamato\b|\btomatos\b/gi, 'tomato')
+        .replace(/(^|[\s।,?])পাত(?=[\s।,?]|$)/gu, '$1পাতা')
+        .replace(/(^|[\s।,?])হলদ(?=[\s।,?]|$)/gu, '$1হলুদ');
+      const hasNonLatin = /[\u0980-\u09FF\u0900-\u097F\u0600-\u06FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF\u0400-\u04FF\u0E00-\u0E7F]/u.test(s);
+      let unclear = false;
+      if (!hasNonLatin) {
+        const alpha = s.replace(/[^A-Za-z\u00C0-\u024F]/g, '');
+        if (alpha.length < 2) unclear = true;
+        else if (s.split(/\s+/).length === 1 && !/^(hi|hey|ok|hola|salut|halo)$/i.test(alpha)) {
+          const vowels = (alpha.match(/[aeiouyáéíóú]/gi) || []).length;
+          if (/^(asdf|qwer|zxcv|[bcdfghjklmnpqrstvwxz]{4,})/i.test(alpha) || vowels === 0) unclear = true;
+        }
+      }
+      return { orig, norm: s, corrected: s.toLowerCase() !== orig.toLowerCase(), unclear };
+    }
+
+    function detectMsgLanguage(text) {
+      if (/[\u3040-\u30FF]/.test(text)) return 'ja';
+      if (/[\u0980-\u09FF]/.test(text)) return 'bn';
+      if (/[\u0900-\u097F]/.test(text)) return 'hi';
+      if (/[\u0600-\u06FF]/.test(text)) return /[ٹڈڑںےھپچگ]/.test(text) ? 'ur' : 'ar';
+      if (/[\uAC00-\uD7AF]/.test(text)) return 'ko';
+      if (/[\u4E00-\u9FFF]/.test(text)) return 'zh';
+      if (/[¿¡ñ]|(?<=^|\W)(por|qué|cómo|cuido|mis|hojas|están|amarillas|tomates|cultivo|hola)(?=$|\W)/i.test(text)) return 'es';
+      return 'en';
+    }
+
+    function classifyIntent(normObj) {
+      if (normObj.unclear) return { intent: 'unclear', sub: 'unclear', crop: null };
+      const t = normObj.norm;
+      const crop = /(rice|paddy|ধান|ধানের|धान|الأرز|arroz)/iu.test(t) ? 'Rice (Paddy)'
+        : /(tomato|tomate|টমেটো|टमाटर|طماطم)/iu.test(t) ? 'Tomato'
+        : /(potato|আলু|आलू)/iu.test(t) ? 'Potato' : null;
+      if (/^(hello|hi|hey|assalamu\s*alaikum|হ্যালো|আসসালামু\s*আলাইকুম|नमस्ते|hola|مرحبا|السلام\s*عليكم|こんにちは)[!.?،؟।\s]*$/iu.test(t))
+        return { intent: 'greeting', sub: /(assalamu|আসসালামু|السلام)/iu.test(t) ? 'salam' : 'std', crop };
+      if (/\b(how\s+are\s+you|who\s+are\s+you|thank\s*you|thanks)\b|(কেমন\s*আছেন|आप\s*कैसे\s*हैं|كيف\s*حالك|cómo\s*estás)/iu.test(t))
+        return { intent: 'conversation', sub: 'chat', crop };
+      if (/\b(tell\s+me\s+about\s+crops?|what\s+(is|are)\s+crops?|about\s+crops?)\b|(ফসল\s*সম্পর্কে)/iu.test(t))
+        return { intent: 'agri_info', sub: 'overview', crop };
+      if (/(আগা\s*শুকিয়ে|শুকিয়ে\s*যাচ্ছে|dry\s*tips|tip\s*burn)/iu.test(t))
+        return { intent: 'diagnosis', sub: 'tip_dry', crop };
+      if (/(yellow|হলুদ|पीले|پیلے|اصفرار|صفراء|أصفر|amarill|黄色)/iu.test(t))
+        return { intent: 'diagnosis', sub: 'yellow', crop };
+      if (/\b(take\s*care|care\s*for|how\s+to\s+grow)\b|(cuido|cuidar|mejorar.*cultivo|পরিচর্যা|देखभाल|كيف\s*أعتني)/iu.test(t))
+        return { intent: 'crop_care', sub: 'care', crop };
+      if (/\b(bitcoin|crypto|stock\s*market|python\s+script)\b/i.test(t))
+        return { intent: 'unsupported', sub: 'offtopic', crop: null };
+      if (/(soil|মাটি|water|irrigation|সেচ|AWD|fertilizer|urea|সার|pest|পোকা|crop|plant|ফসল|ধান|টমেটো)/iu.test(t))
+        return { intent: 'agronomy', sub: 'kb', crop };
+      return { intent: 'unclear', sub: 'unclear', crop: null };
+    }
+
+    function buildLocalReply(lang, cls) {
+      const i = cls.intent;
+      if (i === 'unclear') {
+        if (lang === 'bn') return 'দুঃখিত, আপনার বার্তাটি পরিষ্কারভাবে বুঝতে পারিনি। আপনি কোন ফসল (যেমন ধান, গম, টমেটো) বা কোন সমস্যার বিষয়ে জানতে চান তা একটু খুলে বলুন।';
+        return "I didn't quite catch what you meant. Could you share a few more words—for example, which crop you're growing (such as rice, wheat, or tomato) or what problem you're seeing in your field?";
+      }
+      if (i === 'greeting') {
+        if (lang === 'bn') return cls.sub === 'salam' ? 'ওয়ালাইকুম আসসালাম! আমি PROXIMA, আপনার কৃষি AI সহকারী। আজ কীভাবে সাহায্য করতে পারি?' : 'হ্যালো! আমি PROXIMA, আপনার কৃষি AI সহকারী। আজ কীভাবে সাহায্য করতে পারি?';
+        if (lang === 'hi') return 'नमस्ते! मैं PROXIMA हूँ, आपका कृषि AI सहायक। आज मैं आपकी किस प्रकार सहायता कर सकता हूँ?';
+        if (lang === 'ar') return cls.sub === 'salam' ? 'وعليكم السلام! أنا PROXIMA، مساعدك الذكي للزراعة. كيف يمكنني مساعدتك اليوم؟' : 'مرحباً! أنا PROXIMA، مساعدك الذكي للزراعة. كيف يمكنني مساعدتك اليوم؟';
+        if (lang === 'es') return '¡Hola! Soy PROXIMA, tu asistente agrícola de IA. ¿Cómo puedo ayudarte hoy?';
+        return "Hello! I'm PROXIMA, your agricultural AI assistant. How can I help you today?";
+      }
+      if (i === 'conversation') return "I'm doing well, thank you! How can I help with your crops, soil, or farming questions today?";
+      if (i === 'unsupported') return "I'm specialized in agriculture—crops, plant health, soil, irrigation, and pest management—so I can't assist with non-agricultural topics.";
+      if (i === 'agri_info') {
+        return '### Understanding Agricultural Crops\n\n**Crops** are plants grown by farmers for food, fiber, oil, feed, or income:\n- **Cereals & Grains** (*Rice, Wheat, Maize*): Need timely planting, split nitrogen, and careful water control during flowering.\n- **Vegetables** (*Tomato, Potato, Brinjal*): Need well-drained fertile soil, base watering, and weekly scouting.\n- **Pulses & Legumes** (*Lentil, Mungbean*): Enrich soil nitrogen naturally in crop rotations.\n\nWhich crop would you like to learn about—for example, **rice, wheat, maize, tomato, or potato**?';
+      }
+      if (i === 'crop_care') {
+        if (lang === 'es' && cls.crop === 'Tomato')
+          return '### Cómo cuidar tus plantas de tomate\n\n- **Sol y suelo**: 6–8 horas de sol directo y suelo con buen drenaje y compost.\n- **Riego en la base**: Riega al pie del tallo por la mañana sin mojar las hojas para prevenir tizón.\n- **Tutorado y poda**: Coloca tutores y retira hojas bajas que toquen el suelo húmedo.\n- **Nutrición**: Aporta potasio y calcio durante la floración y fructificación.';
+        return '### Practical Tomato & Crop Care Guide\n\n- **Sunlight & Soil**: Provide 6–8 hours of sunlight and well-drained compost-rich soil.\n- **Base Watering**: Water at the stem base in the morning without wetting foliage.\n- **Staking & Balanced Feeding**: Support stems, split nitrogen doses, and scout leaf undersides weekly.';
+      }
+      if (i === 'diagnosis' && cls.sub === 'tip_dry')
+        return '### ধানের পাতার আগা শুকিয়ে যাওয়ার সম্ভাব্য কারণ ও করণীয়\n\n- **ব্যাকটেরিয়াল পাতাপোড়া রোগ (BLB)**: পাতার আগা ও কিনারা ঢেউ খেলানো হলুদাভ হয়ে খড়ের মতো শুকিয়ে যায়।\n- **পটাশ (MOP) সারের ঘাটতি**: নিচের পুরনো পাতার আগা তামাটে-বাদামি হয়ে শুকায়।\n\n**করণীয়:** পাতাপোড়া সন্দেহ হলে ইউরিয়া উপরি প্রয়োগ সাময়িক বন্ধ রাখুন, অতিরিক্ত পানি সরিয়ে দিন এবং স্থানীয় কৃষি কর্মকর্তার পরামর্শ নিন।';
+      if (i === 'diagnosis' && cls.sub === 'yellow') {
+        if (lang === 'bn') return '### ধানের / ফসলের পাতা হলুদ হওয়ার সম্ভাব্য কারণ ও করণীয়\n\n- **নিচের পুরনো পাতা আগে হালকা হলুদ হলে**: সাধারণত **নাইট্রোজেনের ঘাটতির** সম্ভাব্য লক্ষণ (LCC চার্ট দেখে কিস্তিতে ইউরিয়া দিন)।\n- **উপরের কচি পাতা হলুদাভ বা সাদাটে হলে**: **জিংক (দস্তা), সালফার বা আয়রন ঘাটতি** কিংবা জলাবদ্ধতার লক্ষণ হতে পারে।\n- **পাতার কিনারা হলুদ হয়ে শুকালে**: **পটাশ ঘাটতি** বা **পাতাপোড়া (BLB)** রোগের প্রাথমিক লক্ষণ হতে পারে।\n\n**পরবর্তী করণীয়:** ক্ষেতের ১০–১৫টি গোছা ও শিকড় পরীক্ষা করুন এবং পাতায় দাগ থাকলে যাচাই ছাড়া অতিরিক্ত ইউরিয়া দেবেন না।';
+        if (lang === 'ar') return '### الأسباب المحتملة لاصفرار أوراق النبات\n\n- **اصفرار الأوراق السفلية المسنة أولاً**: قد يشير إلى **نقص النيتروجين**.\n- **اصفرار الأوراق العلوية الحديثة**: علامة محتملة على **نقص الحديد أو الزنك أو الكبريت** أو سوء الصرف.\n\n**الخطوة التالية:** افحص رطوبة التربة وسلامة الجذور قبل إضافة الأسمدة واستشر المرشد الزراعي المحلي.';
+        if (lang === 'es') return '### Posibles causas de hojas amarillas\n\n- **Hojas inferiores viejas amarillas**: Posible **deficiencia de nitrógeno**.\n- **Hojas jóvenes pálidas**: Posible **falta de hierro, azufre o zinc** o exceso de humedad radicular.\n\n**Recomendación:** Revise drenaje y raíces antes de abonar.';
+        return '### Possible Causes of Yellowing Leaves' + (cls.crop ? ' in ' + cls.crop : '') + '\n\n- **Older lower leaves yellowing first**: Possible signs of **nitrogen deficiency** (verify with a Leaf Color Chart before split urea).\n- **Younger upper leaves pale yellow/whitish**: May suggest **zinc, sulfur, or iron deficiency**, or root-zone waterlogging.\n- **Yellowing along tips and margins**: Possible **potassium shortage** or early **bacterial leaf blight**.\n\n**Next Steps:** Inspect 10–15 plants and check root health. Avoid heavy urea if wet blight lesions are present; consult your local extension officer if symptoms spread.';
+      }
+      const kb = KNOWLEDGE_BASE[0];
+      return `### ${lang === 'bn' ? kb.titleBn : kb.title}\n\n${kb.summary}\n\n` + kb.practices.map(p => `- ${p}`).join('\n');
+    }
+
+    async function callCloudGemini(promptText, targetLangName, apiKey, model) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || 'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: `You are PROXIMA, an agricultural AI assistant. Respond in ${targetLangName}. Use cautious diagnostic phrasing ("Possible signs of...", "Additional inspection is recommended").` }] },
+          contents: [{ role: 'user', parts: [{ text: promptText }] }]
+        })
+      });
+      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err?.error?.message || `HTTP ${res.status}`); }
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim();
+    }
+
+    function generateSampleLeaf(type) {
+      const c = document.createElement('canvas'); c.width = 400; c.height = 260;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#231d18'; ctx.fillRect(0, 0, 400, 260);
+      ctx.save(); ctx.beginPath();
+      ctx.moveTo(30, 210); ctx.bezierCurveTo(115, 70, 250, 45, 375, 68);
+      ctx.bezierCurveTo(310, 185, 180, 235, 30, 210); ctx.closePath();
+      const g = ctx.createLinearGradient(30, 210, 375, 68);
+      if (type === 'yellow') { g.addColorStop(0, '#4f8f3c'); g.addColorStop(0.5, '#b7bd38'); g.addColorStop(1, '#dfc843'); }
+      else if (type === 'spots') { g.addColorStop(0, '#3e843a'); g.addColorStop(1, '#6ca040'); }
+      else { g.addColorStop(0, '#2d7a36'); g.addColorStop(1, '#58ad4c'); }
+      ctx.fillStyle = g; ctx.fill(); ctx.clip();
+      if (type === 'spots') {
+        [[145,150],[205,125],[255,110],[225,160]].forEach(([x,y]) => {
+          ctx.fillStyle = 'rgba(218,194,58,0.75)'; ctx.beginPath(); ctx.arc(x,y,15,0,7); ctx.fill();
+          ctx.fillStyle = '#6c381c'; ctx.beginPath(); ctx.arc(x,y,9,0,7); ctx.fill();
+        });
+      }
+      ctx.restore();
+      return c.toDataURL('image/png');
+    }
+
+    function analyzeLeafPixels(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = 140; c.height = 140;
+          const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 140, 140);
+          const d = ctx.getImageData(0, 0, 140, 140).data;
+          let green = 0, yellow = 0, brown = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i+1], b = d[i+2];
+            const max = Math.max(r,g,b)/255, min = Math.min(r,g,b)/255, delta = max - min;
+            let h = 0;
+            if (delta > 0) {
+              if (max === r/255) h = 60 * (((g-b)/255/delta) % 6);
+              else if (max === g/255) h = 60 * ((b-r)/255/delta + 2);
+              else h = 60 * ((r-g)/255/delta + 4);
+            }
+            if (h < 0) h += 360;
+            const s = max === 0 ? 0 : delta / max;
+            if (h >= 74 && h <= 165 && s > 0.16 && max > 0.15) green++;
+            else if (h >= 38 && h < 74 && s > 0.19 && max > 0.24) yellow++;
+            else if (h >= 8 && h < 38 && s > 0.22 && max > 0.12 && r > b * 1.2) brown++;
+          }
+          const tot = Math.max(1, green + yellow + brown);
+          resolve({ greenPct: Math.round(green/tot*100), yellowPct: Math.round(yellow/tot*100), brownPct: Math.round(brown/tot*100) });
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function loadWeather() {
+      if (!navigator.onLine) { state.weather = null; renderAll(); return; }
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=23.8103&longitude=90.4125&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=et0_fao_evapotranspiration&forecast_days=1&timezone=auto');
+        const data = await res.json();
+        if (data?.current) {
+          state.weather = { place: 'Dhaka, Bangladesh', temp: data.current.temperature_2m, hum: data.current.relative_humidity_2m, wind: data.current.wind_speed_10m, et0: data.daily?.et0_fao_evapotranspiration?.[0] ?? null, time: data.current.time };
+          renderAll();
+        }
+      } catch { state.weather = null; }
+    }
+
+    function navigate(v) { state.view = v; toggleMobileDrawer(false); renderAll(); }
+    function toggleSidebarCollapse() {
+      state.collapsed = !state.collapsed;
+      document.getElementById('app').classList.toggle('collapsed', state.collapsed);
+      document.getElementById('edgeHandleBtn').textContent = state.collapsed ? '›' : '‹';
+      renderChrome();
+    }
+    function toggleMobileDrawer(open) {
+      document.getElementById('sidebar').classList.toggle('drawer-open', open);
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+    }
+
+    function renderChrome() {
+      const t = ui(), uiLangObj = getLang(state.settings.uiLang);
+      document.documentElement.lang = uiLangObj.code;
+      document.documentElement.dir = uiLangObj.dir;
+      document.documentElement.dataset.fontScale = state.settings.fontScale;
+      document.getElementById('uiTagline').textContent = t.tagline;
+      document.querySelectorAll('.brand-text').forEach(el => el.style.display = state.collapsed ? 'none' : 'block');
+
+      const navItems = [['dashboard','⊞',t.dashboard],['scanner','⊡',t.scanner],['assistant','💬',t.assistant],['history','🕒',t.history],['knowledge','📖',t.knowledge],['settings','⚙',t.settings]];
+      document.getElementById('sidebarNav').innerHTML = navItems.map(([id,ic,lbl]) =>
+        `<button type="button" class="nav-link ${state.view===id?'active':''}" onclick="navigate('${id}')" title="${escapeHtml(lbl)}"><span>${ic}</span>${state.collapsed?'':`<span>${escapeHtml(lbl)}</span>`}</button>`
+      ).join('');
+
+      const cloudOk = state.isOnline && state.cloud.verified;
+      document.getElementById('sidebarFooter').innerHTML = state.collapsed
+        ? `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="dot ${state.isOnline?'on':'warn'}"></span><span class="dot on"></span><span class="dot ${cloudOk?'on':'off'}"></span></div>`
+        : `<div style="font-weight:700;color:#FFF;margin-bottom:0.45rem">Hybrid Runtime Status</div>
+           <div style="display:grid;gap:0.32rem">
+             <div style="display:flex;justify-content:space-between"><span>Connectivity</span><span><span class="dot ${state.isOnline?'on':'warn'}"></span> ${state.isOnline?'Online':'Offline'}</span></div>
+             <div style="display:flex;justify-content:space-between"><span>Local Mode</span><span><span class="dot on"></span> KB Ready</span></div>
+             <div style="display:flex;justify-content:space-between"><span>Cloud AI</span><span><span class="dot ${cloudOk?'on':'off'}"></span> ${cloudOk?'Verified':state.cloud.statusText}</span></div>
+           </div>`;
+
+      document.getElementById('topTelemetry').innerHTML = `
+        <span class="pill"><span class="dot ${state.isOnline?'on':'warn'}"></span> ${state.isOnline?'Connected':'Offline'}</span>
+        <button type="button" class="pill" onclick="navigate('settings')">Local: KB & Vision Ready</button>
+        <button type="button" class="pill" onclick="navigate('settings')">Cloud AI: ${cloudOk?'Verified':state.cloud.statusText}</button>`;
+
+      const convLangObj = getLang(state.settings.convLang);
+      const aiSummary = state.settings.convMode === 'auto' ? 'Auto' : (state.settings.convMode === 'locked' ? 'Locked: ' + convLangObj.native : convLangObj.native);
+      document.getElementById('langTriggerBtn').innerHTML = `🌐 ${escapeHtml(t.uiLbl)}: ${escapeHtml(uiLangObj.native)} · ${escapeHtml(t.aiLbl)}: ${escapeHtml(aiSummary)} ▾`;
+      document.getElementById('offlineBar').classList.toggle('show', !state.isOnline);
+    }
+
+    function renderMain() {
+      const t = ui(), el = document.getElementById('mainView'), cloudOk = state.isOnline && state.cloud.verified;
+      if (state.view === 'dashboard') {
+        el.innerHTML = `
+          <section class="hero">
+            <div class="hero-eyebrow">🌱 PROXIMA · ${escapeHtml(t.tagline)}</div>
+            <h1 class="hero-title">${escapeHtml(t.hero)}</h1>
+            <p class="hero-sub">${escapeHtml(t.sub)}</p>
+            <div class="hero-actions">
+              <button class="btn btn-accent" onclick="navigate('scanner')">⊡ ${escapeHtml(t.scanner)}</button>
+              <button class="btn btn-secondary" onclick="navigate('assistant')">💬 ${escapeHtml(t.assistant)}</button>
+              <button class="btn btn-secondary" style="background:rgba(255,255,255,0.12);color:#FFF;border-color:rgba(255,255,255,0.25)" onclick="navigate('knowledge')">📖 ${escapeHtml(t.knowledge)}</button>
+            </div>
+          </section>
+          <section class="arch-strip">
+            <div class="arch-cell"><div class="arch-label">Connectivity</div><div class="arch-val"><span class="dot ${state.isOnline?'on':'warn'}"></span> ${state.isOnline?'Internet Connected':'Offline Mode'}</div><div class="arch-meta">Live browser telemetry</div></div>
+            <div class="arch-cell"><div class="arch-label">Local Capability</div><div class="arch-val">KB & Pixel Vision</div><div class="arch-meta">Offline agronomy & Canvas colorimetry</div></div>
+            <div class="arch-cell"><div class="arch-label">Cloud AI Status</div><div class="arch-val">${cloudOk?'Verified · Connected':escapeHtml(state.cloud.statusText)}</div><div class="arch-meta">${cloudOk?'Gemini API verified':'Test key in Settings'}</div></div>
+            <div class="arch-cell"><div class="arch-label">Language Mode</div><div class="arch-val">${state.settings.convMode==='auto'?'Automatic Detection':escapeHtml(state.settings.convMode)}</div><div class="arch-meta">UI language is independent</div></div>
+          </section>
+          <div class="grid-2">
+            <div style="display:grid;gap:1.25rem">
+              <section class="panel">
+                <div class="panel-head"><span class="panel-title">💬 AI Agricultural Assistant</span><button class="btn btn-secondary" style="padding:0.3rem 0.7rem;font-size:0.8rem" onclick="navigate('assistant')">Open →</button></div>
+                <form onsubmit="event.preventDefault(); quickAsk()" style="display:flex;gap:0.55rem;flex-wrap:wrap">
+                  <input id="dashAskInput" class="input" style="flex:1 1 220px" placeholder="e.g., tell me about crops / ধানের পাতা হলুদ হচ্ছে কেন?" />
+                  <button type="submit" class="btn btn-primary">${escapeHtml(t.send)}</button>
+                </form>
+                <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.8rem">
+                  ${['tell me about crops','why rice leaf yellow','ধানের পাতা হলুদ হচ্ছে কেন?','¿Cómo cuido mis tomates?','ما سبب اصفرار أوراق النبات؟'].map(q =>
+                    `<button type="button" class="pill" onclick="sendFromDash('${escapeHtml(q)}')">${escapeHtml(q)}</button>`
+                  ).join('')}
+                </div>
+              </section>
+              <section class="panel">
+                <div class="panel-head"><span class="panel-title">⊡ Recent Crop Observations (${state.history.length})</span></div>
+                ${state.history.length===0 ? `<p style="font-size:0.88rem;color:var(--text-secondary)">No scans yet. Use Crop Scanner to inspect leaf yellowing or spots.</p>` :
+                  state.history.slice(0,2).map(h => `<div style="padding:0.65rem;border:1px solid var(--border-subtle);border-radius:8px;margin-bottom:0.5rem;background:var(--offwhite)"><strong>${escapeHtml(h.crop)}</strong> · <small>${escapeHtml(h.date)}</small><div style="font-size:0.85rem">${escapeHtml(h.summary)}</div></div>`).join('')}
+              </section>
+            </div>
+            <div style="display:grid;gap:1.25rem">
+              ${state.weather ? `<section class="panel panel-sage">
+                <div class="panel-head"><span class="panel-title">🌧 Field Microclimate (Live Open-Meteo)</span></div>
+                <div style="font-size:0.83rem;margin-bottom:0.65rem"><strong>${escapeHtml(state.weather.place)}</strong> · ${escapeHtml(state.weather.time)}</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.55rem">
+                  <div style="background:var(--surface);padding:0.6rem;border-radius:8px"><small>Temperature</small><br><strong>${state.weather.temp}°C</strong></div>
+                  <div style="background:var(--surface);padding:0.6rem;border-radius:8px"><small>Humidity</small><br><strong>${state.weather.hum}%</strong></div>
+                  <div style="background:var(--surface);padding:0.6rem;border-radius:8px"><small>Wind</small><br><strong>${state.weather.wind} km/h</strong></div>
+                  <div style="background:var(--surface);padding:0.6rem;border-radius:8px"><small>FAO ET₀</small><br><strong>${state.weather.et0 ?? '--'} mm/d</strong></div>
+                </div>
+              </section>` : ''}
+              <section class="panel">
+                <div class="panel-head"><span class="panel-title">📖 Saved Agricultural Knowledge</span></div>
+                <div style="display:grid;gap:0.5rem">
+                  ${KNOWLEDGE_BASE.map(k => `<button type="button" onclick="state.kbSelectedId='${k.id}';navigate('knowledge')" style="text-align:start;padding:0.65rem 0.8rem;border-radius:8px;border:1px solid var(--border-subtle);background:var(--offwhite)"><div style="font-size:0.7rem;font-weight:700;color:var(--forest-deep)">${escapeHtml(k.cat)}</div><div style="font-weight:600;font-size:0.88rem">${escapeHtml(state.settings.uiLang==='bn'?k.titleBn:k.title)}</div></button>`).join('')}
+                </div>
+              </section>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.view === 'assistant') {
+        const thread = state.threads.find(x => x.id === state.activeThreadId) || state.threads[0];
+        el.innerHTML = `
+          <div class="chat-wrap">
+            <aside class="panel" style="display:flex;flex-direction:column;gap:0.55rem">
+              <button class="btn btn-primary" onclick="newThread()">+ ${escapeHtml(t.newChat)}</button>
+              ${state.threads.map(th => `<button type="button" onclick="state.activeThreadId='${th.id}';renderMain()" style="text-align:start;padding:0.5rem 0.65rem;border-radius:7px;border:1px solid ${th.id===thread.id?'var(--forest-deep)':'transparent'};background:${th.id===thread.id?'var(--sage)':'transparent'};font-size:0.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(th.title)}</button>`).join('')}
+            </aside>
+            <section class="chat-box">
+              <div class="chat-msgs" id="chatMsgs">
+                ${thread.messages.length===0 ? `<div style="margin:auto 0">
+                  <h2 style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:0.45rem">Ask about crops, symptoms, soil, or water in any language.</h2>
+                  <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:1rem">Tolerant of typos and incomplete phrases (e.g., "tell ,e about crop", "why rice leaf yellow", "ধান পাত হলুদ").</p>
+                  <div style="display:flex;flex-wrap:wrap;gap:0.45rem">
+                    ${['hello','tell ,e about crop','why rice leaf yellow','ধান পাত হলুদ','¿Cómo cuido mis tomates?','ما سبب اصفرار أوراق النبات؟'].map(p => `<button type="button" class="pill" onclick="sendChat('${escapeHtml(p)}')">${escapeHtml(p)}</button>`).join('')}
+                  </div>
+                </div>` : thread.messages.map(m => `
+                  <div class="msg-row ${m.role}" dir="${m.dir}">
+                    <div class="msg-bubble">
+                      ${m.role==='assistant' ? `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:0.45rem"><span class="badge ${m.mode==='cloud'?'badge-cloud':'badge-local'}">${escapeHtml(m.badge)}</span><span style="font-size:0.72rem;color:var(--text-muted)">${escapeHtml(m.langName)}</span></div>` : ''}
+                      <div>${m.role==='assistant' ? formatMarkdown(m.text) : escapeHtml(m.text)}</div>
+                      ${m.role==='assistant' ? `<details style="margin-top:0.55rem;border-top:1px solid var(--border-subtle);padding-top:0.4rem;font-size:0.78rem;color:var(--text-secondary)"><summary style="cursor:pointer;font-weight:600;color:var(--forest-deep)">Why this AI mode?</summary><div style="margin-top:0.35rem"><div><strong>Reason:</strong> ${escapeHtml(m.reason)}</div>${m.normNote?`<div><strong>Typo Tolerance:</strong> ${escapeHtml(m.normNote)}</div>`:''}<div><strong>Source:</strong> ${escapeHtml(m.source)}</div></div></details>` : ''}
+                    </div>
+                  </div>`).join('')}
+              </div>
+              <form onsubmit="event.preventDefault(); submitChatInput()" style="border-top:1px solid var(--border-subtle);padding:0.85rem;display:flex;gap:0.55rem">
+                <input id="chatInputBox" class="input" placeholder="Write in any language..." />
+                <button type="submit" class="btn btn-primary">${escapeHtml(t.send)}</button>
+              </form>
+            </section>
+          </div>`;
+        const box = document.getElementById('chatMsgs'); if (box) box.scrollTop = box.scrollHeight;
+        return;
+      }
+
+      if (state.view === 'scanner') {
+        const res = state.scanner.result;
+        el.innerHTML = `
+          <h1 style="font-family:var(--font-display);margin-bottom:0.9rem">${escapeHtml(t.scanner)}</h1>
+          <div class="grid-2" style="margin-top:0">
+            <section class="panel">
+              <input type="file" id="scanFile" accept="image/*" style="display:none" onchange="handleScanUpload(event)" />
+              ${state.scanner.img ? `<img src="${state.scanner.img}" alt="Preview" style="width:100%;max-height:230px;object-fit:cover;border-radius:8px;margin-bottom:0.75rem" />` :
+                `<div style="border:1.5px dashed var(--border-strong);border-radius:10px;padding:1.5rem;text-align:center;margin-bottom:0.8rem"><button type="button" class="btn btn-primary" onclick="document.getElementById('scanFile').click()">Upload Leaf Photo</button></div>`}
+              <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.85rem">
+                <button type="button" class="pill" onclick="loadSample('yellow')">Sample: Yellowing Leaf</button>
+                <button type="button" class="pill" onclick="loadSample('spots')">Sample: Spotted Leaf</button>
+                <button type="button" class="pill" onclick="loadSample('healthy')">Sample: Healthy Leaf</button>
+              </div>
+              <select class="select" style="margin-bottom:0.75rem" onchange="state.scanner.crop=this.value">
+                ${['Rice (Paddy)','Tomato','Potato','Wheat','Maize'].map(c => `<option ${state.scanner.crop===c?'selected':''}>${c}</option>`).join('')}
+              </select>
+              <button type="button" class="btn btn-primary" style="width:100%" onclick="runScan()" ${!state.scanner.img?'disabled':''}>Analyze Crop Image</button>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><span class="panel-title">Observation Report</span>${res?`<span class="badge badge-local">LOCAL KNOWLEDGE · ON DEVICE</span>`:''}</div>
+              ${!res ? `<p style="color:var(--text-muted);font-size:0.88rem">Select or upload a leaf image and click Analyze.</p>` : `
+                <div style="background:var(--sage);padding:0.8rem;border-radius:8px;margin-bottom:0.85rem"><strong>${escapeHtml(res.crop)}</strong>: ${escapeHtml(res.summary)}</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-bottom:0.85rem;font-size:0.8rem">
+                  <div style="background:var(--surface-subtle);padding:0.5rem;border-radius:6px">Green: <strong>${res.metrics.greenPct}%</strong></div>
+                  <div style="background:var(--surface-subtle);padding:0.5rem;border-radius:6px">Yellow: <strong>${res.metrics.yellowPct}%</strong></div>
+                  <div style="background:var(--surface-subtle);padding:0.5rem;border-radius:6px">Brown: <strong>${res.metrics.brownPct}%</strong></div>
+                </div>
+                <div style="font-size:0.87rem"><strong>Possible Causes:</strong><ul>${res.causes.map(c=>`<li>${escapeHtml(c)}</li>`).join('')}</ul><strong>Recommended Next Steps:</strong><ul>${res.steps.map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul></div>`}
+            </section>
+          </div>`;
+        return;
+      }
+
+      if (state.view === 'history') {
+        el.innerHTML = `<h1 style="font-family:var(--font-display);margin-bottom:0.9rem">${escapeHtml(t.history)}</h1>` +
+          (state.history.length===0 ? `<div class="panel">No crop scans recorded yet.</div>` :
+            `<div style="display:grid;gap:0.8rem">${state.history.map(h => `<div class="panel" style="display:grid;grid-template-columns:80px 1fr;gap:0.9rem;align-items:center"><img src="${h.img}" style="width:80px;height:80px;object-fit:cover;border-radius:8px" /><div><strong>${escapeHtml(h.crop)}</strong> · <small>${escapeHtml(h.date)}</small><p style="font-size:0.87rem;margin-top:0.25rem">${escapeHtml(h.summary)}</p></div></div>`).join('')}</div>`);
+        return;
+      }
+
+      if (state.view === 'knowledge') {
+        const filtered = KNOWLEDGE_BASE.filter(k => (k.title + k.titleBn + k.cat + k.summary).toLowerCase().includes(state.kbQuery.toLowerCase()));
+        const active = filtered.find(k => k.id === state.kbSelectedId) || filtered[0];
+        el.innerHTML = `
+          <h1 style="font-family:var(--font-display);margin-bottom:0.8rem">${escapeHtml(t.knowledge)}</h1>
+          <input class="input" style="margin-bottom:1rem" placeholder="Search soil, AWD irrigation, yellow leaves, IPM..." value="${escapeHtml(state.kbQuery)}" oninput="state.kbQuery=this.value;renderMain()" />
+          <div class="grid-2" style="margin-top:0">
+            <div style="display:grid;gap:0.55rem">${filtered.map(k => `<button type="button" onclick="state.kbSelectedId='${k.id}';renderMain()" style="text-align:start;padding:0.8rem;border-radius:10px;border:1.5px solid ${active?.id===k.id?'var(--forest-deep)':'var(--border-subtle)'};background:${active?.id===k.id?'var(--sage)':'var(--surface)'}"><div style="font-size:0.7rem;font-weight:700;color:var(--forest-deep)">${escapeHtml(k.cat)}</div><div style="font-weight:700;font-size:0.9rem">${escapeHtml(state.settings.uiLang==='bn'?k.titleBn:k.title)}</div></button>`).join('')}</div>
+            ${active ? `<article class="panel"><span class="badge badge-local" style="margin-bottom:0.6rem">CURATED REFERENCE · NON-GENERATIVE</span><h2 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:0.55rem">${escapeHtml(state.settings.uiLang==='bn'?active.titleBn:active.title)}</h2><p style="margin-bottom:0.9rem">${escapeHtml(active.summary)}</p><ul>${active.practices.map(p=>`<li style="margin-bottom:0.3rem">${escapeHtml(p)}</li>`).join('')}</ul><div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.8rem">Source: ${escapeHtml(active.ref)}</div></article>` : ''}
+          </div>`;
+        return;
+      }
+
+      if (state.view === 'settings') {
+        el.innerHTML = `
+          <h1 style="font-family:var(--font-display);margin-bottom:0.9rem">${escapeHtml(t.settings)}</h1>
+          <div style="display:grid;gap:1.1rem">
+            <section class="panel">
+              <div class="panel-title" style="margin-bottom:0.7rem">🌐 Independent Language Controls</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0.9rem">
+                <div><label style="font-size:0.83rem;font-weight:600">1. Interface Language (UI Only)</label>
+                  <select class="select" style="margin-top:0.3rem" onchange="state.settings.uiLang=this.value;persist();renderAll()">
+                    ${LANGUAGES.map(l => `<option value="${l.code}" ${state.settings.uiLang===l.code?'selected':''}>${escapeHtml(l.native)} — ${escapeHtml(l.name)}</option>`).join('')}
+                  </select></div>
+                <div><label style="font-size:0.83rem;font-weight:600">2. AI Conversation Language</label>
+                  <select class="select" style="margin-top:0.3rem" onchange="state.settings.convMode=this.value;persist();renderAll()">
+                    <option value="auto" ${state.settings.convMode==='auto'?'selected':''}>Automatic detection (Default)</option>
+                    <option value="selected" ${state.settings.convMode==='selected'?'selected':''}>Manually selected response language</option>
+                    <option value="locked" ${state.settings.convMode==='locked'?'selected':''}>Conversation language lock</option>
+                  </select>
+                  ${state.settings.convMode!=='auto' ? `<select class="select" style="margin-top:0.5rem" onchange="state.settings.convLang=this.value;persist();renderAll()">${LANGUAGES.map(l => `<option value="${l.code}" ${state.settings.convLang===l.code?'selected':''}>${escapeHtml(l.native)} — ${escapeHtml(l.name)}</option>`).join('')}</select>` : ''}
+                </div>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><span class="panel-title">☁ Cloud AI Connection Test</span><span class="badge ${state.cloud.verified?'badge-cloud':'badge-warn'}">${state.cloud.verified?'VERIFIED':escapeHtml(state.cloud.statusText)}</span></div>
+              <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:0.75rem">Static GitHub Pages starts truthfully as Not Configured. Optionally test a Gemini API key in browser session memory:</p>
+              <div style="display:flex;gap:0.55rem;flex-wrap:wrap">
+                <input type="password" id="geminiKeyBox" class="input" style="flex:1 1 220px" placeholder="Paste Gemini API key to test..." />
+                <button type="button" class="btn btn-primary" onclick="verifyCloudKey()">Save & Test</button>
+              </div>
+              <div style="font-size:0.81rem;margin-top:0.5rem;color:${state.cloud.verified?'var(--forest-deep)':'var(--amber-text)'}">${escapeHtml(state.cloud.error)}</div>
+            </section>
+          </div>`;
+      }
+    }
+
+    function toggleLangModal(open) {
+      document.getElementById('langBackdrop').classList.toggle('open', open);
+      document.getElementById('langModal').classList.toggle('open', open);
+      if (open) renderLangList();
+    }
+    function switchLangTab(tab) {
+      state.langTab = tab;
+      document.getElementById('tabInterface').classList.toggle('active', tab === 'interface');
+      document.getElementById('tabConversation').classList.toggle('active', tab === 'conversation');
+      renderLangList();
+    }
+    function renderLangList() {
+      const q = (document.getElementById('langSearchInput')?.value || '').trim().toLowerCase();
+      const sub = document.getElementById('convModeSubBar');
+      if (state.langTab === 'conversation') {
+        sub.style.display = 'grid';
+        sub.innerHTML = [['auto','Automatic'],['selected','Manual Select'],['locked','Lock Reply']].map(([id,lbl]) =>
+          `<button type="button" onclick="state.settings.convMode='${id}';persist();renderAll();renderLangList()" style="padding:0.35rem;font-size:0.74rem;font-weight:600;border-radius:6px;border:1px solid ${state.settings.convMode===id?'var(--forest-deep)':'var(--border-subtle)'};background:${state.settings.convMode===id?'var(--sage)':'var(--surface)'}">${lbl}</button>`
+        ).join('');
+      } else { sub.style.display = 'none'; }
+      const list = LANGUAGES.filter(l => !q || l.name.toLowerCase().includes(q) || l.native.toLowerCase().includes(q) || l.code.includes(q));
+      document.getElementById('langList').innerHTML = list.map(l => {
+        const sel = state.langTab === 'interface' ? state.settings.uiLang === l.code : (state.settings.convMode !== 'auto' && state.settings.convLang === l.code);
+        return `<button type="button" class="lang-item ${sel?'selected':''}" onclick="pickLanguage('${l.code}')"><span><strong>${escapeHtml(l.native)}</strong> · <span style="color:var(--text-muted)">${escapeHtml(l.name)}</span></span><span>${sel?'✓':''}</span></button>`;
+      }).join('');
+      document.getElementById('langFooterNote').textContent = `UI: ${getLang(state.settings.uiLang).native} · AI Conversation: ${state.settings.convMode==='auto'?'Automatic Detection':getLang(state.settings.convLang).name}`;
+    }
+    function pickLanguage(code) {
+      if (state.langTab === 'interface') state.settings.uiLang = code;
+      else { if (state.settings.convMode === 'auto') state.settings.convMode = 'selected'; state.settings.convLang = code; }
+      persist(); renderAll(); toggleLangModal(false);
+    }
+    function newThread() { const id = 't-' + Date.now(); state.threads.unshift({ id, title: 'New Conversation', messages: [] }); state.activeThreadId = id; persist(); renderMain(); }
+    function quickAsk() { const v = document.getElementById('dashAskInput')?.value || ''; if (v.trim()) sendFromDash(v.trim()); }
+    function sendFromDash(q) { state.view = 'assistant'; renderAll(); sendChat(q); }
+    function submitChatInput() { const box = document.getElementById('chatInputBox'); if (box && box.value.trim()) { const v = box.value.trim(); box.value = ''; sendChat(v); } }
+
+    async function sendChat(text) {
+      const thread = state.threads.find(x => x.id === state.activeThreadId) || state.threads[0];
+      const normObj = normalizeInput(text);
+      const msgLangCode = state.settings.convMode === 'auto' ? detectMsgLanguage(normObj.norm || text) : state.settings.convLang;
+      const langObj = getLang(msgLangCode), cls = classifyIntent(normObj);
+      thread.messages.push({ role: 'user', text, dir: getLang(detectMsgLanguage(text)).dir });
+      if (thread.messages.length === 1) thread.title = text.slice(0, 36);
+      renderMain();
+
+      const cloudOk = state.isOnline && state.cloud.verified && state.cloud.apiKey;
+      if (cloudOk && state.settings.aiPref !== 'local-first' && !['greeting','conversation','unclear'].includes(cls.intent)) {
+        try {
+          const reply = await callCloudGemini(normObj.norm || text, langObj.name, state.cloud.apiKey, state.cloud.model);
+          thread.messages.push({ role: 'assistant', text: reply, dir: langObj.dir, langName: langObj.native, mode: 'cloud', badge: 'CLOUD AI · ENHANCED', reason: 'Verified Gemini API connection active.', normNote: normObj.corrected ? `Interpreted "${normObj.orig}" as "${normObj.norm}"` : '', source: 'Remote Cloud Generative AI' });
+          persist(); renderMain(); return;
+        } catch {}
+      }
+      const replyText = buildLocalReply(langObj.code, cls);
+      thread.messages.push({
+        role: 'assistant', text: replyText, dir: langObj.dir, langName: langObj.native,
+        mode: 'local', badge: 'LOCAL KNOWLEDGE · ON DEVICE',
+        reason: !state.isOnline ? 'Internet connectivity is unavailable.' : 'Processed locally using typo-tolerant intent routing and saved agricultural knowledge.',
+        normNote: normObj.corrected ? `Interpreted "${normObj.orig}" as "${normObj.norm}"` : '',
+        source: ['greeting','conversation','unclear','unsupported'].includes(cls.intent) ? 'Local Conversational Handler' : 'Curated Offline Agricultural Knowledge Base'
+      });
+      persist(); renderMain();
+    }
+
+    function handleScanUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.scanner.img = r.result; state.scanner.isSample = false; state.scanner.result = null; renderMain(); }; r.readAsDataURL(f); }
+    function loadSample(kind) { state.scanner.img = generateSampleLeaf(kind); state.scanner.isSample = true; state.scanner.crop = kind === 'spots' ? 'Tomato' : 'Rice (Paddy)'; state.scanner.result = null; renderMain(); }
+    async function runScan() {
+      if (!state.scanner.img) return;
+      const m = await analyzeLeafPixels(state.scanner.img);
+      const hiY = m.yellowPct >= 18, hiB = m.brownPct >= 10;
+      const summary = hiY || hiB
+        ? `Preliminary scan of ${state.scanner.crop} detected ${hiY ? `~${m.yellowPct}% yellowing` : ''}${hiY&&hiB?' and ':''}${hiB ? `~${m.brownPct}% brown/lesion area` : ''}. Additional field inspection is recommended.`
+        : `Visible ${state.scanner.crop} foliage appears predominantly green (~${m.greenPct}%); continue routine scouting.`;
+      const causes = hiY ? ['Possible signs of nitrogen deficiency (older leaves) or zinc/iron deficiency / waterlogging (younger leaves).'] : ['Visible blade is mostly green; check leaf undersides during scouting.'];
+      if (hiB) causes.push('The image may suggest foliar spotting/blight or potassium marginal scorch.');
+      state.scanner.result = { crop: state.scanner.crop, summary, metrics: m, causes, steps: ['Inspect 10–15 plants across the plot and check root health.', 'Consult a local agricultural extension officer before applying chemical sprays.'] };
+      state.history.unshift({ crop: state.scanner.crop + (state.scanner.isSample ? ' (Sample)' : ''), date: new Date().toLocaleString(), img: state.scanner.img, summary });
+      persist(); renderMain();
+    }
+
+    async function verifyCloudKey() {
+      const key = (document.getElementById('geminiKeyBox')?.value || '').trim();
+      if (!key) return;
+      state.cloud.statusText = 'Testing...'; state.cloud.error = 'Testing live connection...'; renderMain();
+      try {
+        const out = await callCloudGemini('Reply READY', 'English', key, state.cloud.model);
+        if (out) { state.cloud.apiKey = key; state.cloud.verified = true; state.cloud.statusText = 'Verified'; state.cloud.error = 'Live Gemini API connection verified in session memory.'; }
+      } catch (err) {
+        state.cloud.verified = false; state.cloud.apiKey = ''; state.cloud.statusText = 'Test Failed'; state.cloud.error = `Verification failed: ${err.message}`;
+      }
+      renderAll();
+    }
+
+    function renderAll() { renderChrome(); renderMain(); }
+    window.addEventListener('online', () => { state.isOnline = true; loadWeather(); renderAll(); });
+    window.addEventListener('offline', () => { state.isOnline = false; state.weather = null; renderAll(); });
+    renderAll(); loadWeather();
+  </script>
+</body>
+</html>
