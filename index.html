@@ -336,17 +336,67 @@ const ui = () => ({...UI_STRINGS.en,...(UI_STRINGS[state.settings.uiLang]||{})})
 const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const mdToHtml = md => esc(md).replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^&gt; (.+)$/gm,'<blockquote>$1</blockquote>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/^- (.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,m=>`<ul>${m}</ul>`).replace(/\n\n/g,'<br><br>');
 
+const PHRASE_FIXES = [
+  [/(^|\s)[,.]e(?=\s|$|[?.!])/gi,'$1me'],[/\btel\s+me\b|\btell\s+em\b/gi,'tell me'],
+  [/\bwabout\b|\babotu\b|\babt\b|\baobut\b|\babut\b|\bbout\b/gi,'about'],
+  [/\b(h+i+|hlw|hlo|helo+|hell+o+|hllo)\b/gi,'hello'],[/\bhe+y+\b/gi,'hey'],
+  [/\bhru\b|\bhw\s+r\s+u\b|\bhow\s+r\s+(u|you)\b|\bhow\s+are\s+u\b/gi,'how are you'],
+  [/\bwho\s+r\s+(u|you)\b|\bwho\s+are\s+u\b/gi,'who are you'],[/\bwhat\s+r\s+(u|you)\b/gi,'what are you'],
+  [/\b(about|help|thank|for|with)\s+u\b/gi,'$1 you'],[/\bu\s+(are|can|do|help|know)\b/gi,'you $1'],
+  [/\bwht\b|\bwat\b|\bwaht\b/gi,'what'],[/\bhwo\b/gi,'how'],[/\bwyh\b|\bwhi\b/gi,'why'],
+  [/\baer\b/gi,'are'],[/\byuo\b|\byu\b/gi,'you'],[/\byr\b|\bur\b/gi,'your'],
+  [/\bplz\b|\bpls\b/gi,'please'],[/\bthx\b|\bthnx\b|\btysm\b|\bty\b/gi,'thanks'],
+  [/\brcie\b|\brise\b|\bryce\b/gi,'rice'],[/\bleav\b|\bleafes\b|\blefs\b|\blaef\b|\bleevs\b|\bleve\b/gi,'leaves'],
+  [/\byello\b|\byelow\b|\byllow\b|\byellw\b|\byelowish\b/gi,'yellow'],
+  [/\bcops\b|\bcorps\b|\bcrp\b|\bcrps\b|\bkrop\b|\bkrops\b/gi,'crops'],
+  [/\btomto\b|\btamato\b|\btomatoe\b|\btomatos\b|\btometo\b/gi,'tomato'],
+  [/\bpotto\b|\bpatato\b|\bpotatoe\b/gi,'potato'],[/\bwhet\b|\bweat\b/gi,'wheat'],[/\bmaze\b|\bmaiz\b/gi,'maize'],
+  [/\bfertlizer\b|\bfertillizer\b|\bfertlizr\b|\bfirtilizer\b|\bfartilizer\b/gi,'fertilizer'],
+  [/\birigation\b|\birrigaton\b|\bwatring\b|\bwateirng\b/gi,'irrigation'],
+  [/\bsiol\b|\bsoill\b/gi,'soil'],[/\bpset\b|\bpsets\b|\binsct\b|\binsetcs\b/gi,'pest'],
+  [/\bdiseas\b|\bdesease\b|\bbligt\b/gi,'disease'],
+  [/(^|[\s।,?])পাত(?=[\s।,?]|$)/gu,'$1পাতা'],[/(^|[\s।,?])হলদ(?=[\s।,?]|$)/gu,'$1হলুদ'],
+  [/\bdhan(er)?\s+pata\s+holud\b/gi,'ধানের পাতা হলুদ'],[/\bpata\s+holud\b/gi,'পাতা হলুদ']
+];
+const CORE_VOCAB = ['hello','about','yourself','proxima','assistant','help','what','where','when','which','how','tell','explain','price','market','field','yield','roots','stems','trees','green','white','black','early','stage','crop','crops','farming','agriculture','care','grow','growing','plant','plants','rice','paddy','wheat','maize','tomato','tomatoes','potato','mango','banana','chili','brinjal','mustard','lentil','jute','vegetable','vegetables','fruit','fruits','leaves','leaf','yellow','yellowing','brown','drying','curling','wilting','rotting','spots','soil','water','watering','irrigation','fertilizer','urea','compost','manure','potash','nitrogen','pest','pests','insects','disease','blight','blast','weather','rainfall','drought','harvest','seed','seeds','season','winter','summer'];
+
+function editDist(a,b){
+  if(a===b) return 0;
+  if(Math.abs(a.length-b.length)>2) return 99;
+  const dp = Array.from({length:a.length+1},(_,i)=>i);
+  for(let j=1;j<=b.length;j++){
+    let prev=dp[0]; dp[0]=j;
+    for(let i=1;i<=a.length;i++){const tmp=dp[i]; dp[i]=Math.min(dp[i]+1,dp[i-1]+1,prev+(a[i-1]===b[j-1]?0:1)); prev=tmp;}
+  }
+  return dp[a.length];
+}
+
 function normalizeText(raw){
   const orig = (raw||'').trim();
   if(!orig) return {orig,norm:'',corrected:false,unclear:true};
-  const s = orig.replace(/(^|\s),e(?=\s|$|[?.!])/gi,'$1me').replace(/\babotu\b|\babt\b/gi,'about').replace(/\bhelo\b|\bhllo\b/gi,'hello').replace(/\bhwo\b/gi,'how').replace(/\brcie\b|\brise\b/gi,'rice').replace(/\bleav\b|\blefs\b|\blaef\b/gi,'leaves').replace(/\byello\b|\byelow\b|\byllow\b/gi,'yellow').replace(/\bcops\b|\bcorps\b|\bcrp\b/gi,'crops').replace(/\btomto\b|\btamato\b|\btomatos\b/gi,'tomato').replace(/(^|[\s।,?])পাত(?=[\s।,?]|$)/gu,'$1পাতা').replace(/(^|[\s।,?])হলদ(?=[\s।,?]|$)/gu,'$1হলুদ');
+  let s = orig;
+  for(const [re,rep] of PHRASE_FIXES) s = s.replace(re,rep);
+  s = s.split(/(\s+)/).map(tok=>{
+    if(!/^[A-Za-z]{5,13}$/.test(tok)) return tok;
+    const low = tok.toLowerCase();
+    if(CORE_VOCAB.includes(low)) return tok;
+    let best='', bestD=99;
+    for(const v of CORE_VOCAB){
+      const d = editDist(low,v), maxD = v[0]===low[0]?(low.length>=7?2:1):1;
+      if(d<=maxD && d<bestD){bestD=d; best=v;}
+    }
+    return best||tok;
+  }).join('').replace(/\s{2,}/g,' ').trim();
+
   const nonLatin = /[\u0980-\u09FF\u0900-\u097F\u0600-\u06FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF\u0400-\u04FF\u0E00-\u0E7F\u0B80-\u0BFF\u0C00-\u0C7F\u0A00-\u0A7F]/u.test(s);
   let unclear = false;
-  if(!nonLatin){
-    const a = s.replace(/[^A-Za-z\u00C0-\u024F]/g,'');
+  if(nonLatin){
+    if(s.replace(/[\s\p{P}\p{N}]/gu,'').length<2) unclear = true;
+  } else {
+    const a = s.replace(/[^A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/g,'');
     if(a.length<2) unclear = true;
-    else if(s.split(/\s+/).length===1 && !/^(hi|hey|ok|hola|salut|halo)$/i.test(a)){
-      if(/^(asdf|qwer|zxcv|[bcdfghjklmnpqrstvwxz]{4,})/i.test(a) || !(a.match(/[aeiouyáéíóú]/gi)||[]).length) unclear = true;
+    else if(s.split(/\s+/).length===1 && !/^(hi|hey|yo|ok|yes|no|hola|ola|salut|halo|hallo|bye|thx|help)$/i.test(a)){
+      if(/^(asdf[a-z]*|qwer[a-z]*|zxcv[a-z]*|hjkl[a-z]*|[bcdfghjklmnpqrstvwxz]{4,}|([a-z])\2{3,})$/i.test(a) || !(a.match(/[aeiouyáéíóúäöü]/gi)||[]).length) unclear = true;
     }
   }
   return {orig,norm:s,corrected:s.toLowerCase()!==orig.toLowerCase(),unclear};
@@ -361,52 +411,151 @@ function detectLang(t){
   if(/[\u4E00-\u9FFF]/.test(t)) return 'zh';
   if(/[\u0400-\u04FF]/.test(t)) return 'ru';
   if(/[\u0E00-\u0E7F]/.test(t)) return 'th';
-  if(/[¿¡ñ]|(?<=^|\W)(por|qué|cómo|cuido|mis|hojas|están|amarillas|tomates|cultivo|hola)(?=$|\W)/i.test(t)) return 'es';
-  if(/(?<=^|\W)(bonjour|pourquoi|feuilles|jaunes|comment)(?=$|\W)/i.test(t)) return 'fr';
+  if(/[\u0B80-\u0BFF]/.test(t)) return 'ta';
+  if(/[\u0C00-\u0C7F]/.test(t)) return 'te';
+  if(/[\u0A00-\u0A7F]/.test(t)) return 'pa';
+  if(/[ăâđêôơư]/i.test(t)) return 'vi';
+  if(/[ğşıİĞŞ]|\b(merhaba|nasılsın|yapraklar|sararıyor)\b/i.test(t)) return 'tr';
+  if(/[¿¡ñ]|(?<=^|\W)(por|qué|cómo|cuido|cuidar|mis|hojas|están|amarillas|tomates|cultivo|hola|quién|gracias)(?=$|\W)/i.test(t)) return 'es';
+  if(/[ãõç]|(?<=^|\W)(folhas|plantação|amarelas|olá|obrigado)(?=$|\W)/i.test(t)) return 'pt';
+  if(/(?<=^|\W)(bonjour|salut|pourquoi|feuilles|jaunes|comment|merci)(?=$|\W)/i.test(t)) return 'fr';
+  if(/[äöüß]|(?<=^|\W)(warum|blätter|gelb|guten|danke)(?=$|\W)/i.test(t)) return 'de';
+  if(/\b(mengapa|kenapa|daun|tanaman|menguning|apa\s+kabar|terima\s+kasih)\b/i.test(t)) return 'id';
+  if(/\b(kemon\s*achen|kemon\s*acho|tumi\s*ke|dhaner|gacher)\b/i.test(t)) return 'bn';
   return 'en';
+}
+
+function detectCrop(t){
+  if(/(rice|paddy|boro|aman|aus|ধান|ধানের|धान|دھان|الأرز|arroz|riz|稲|padi)/iu.test(t)) return 'Rice (Paddy)';
+  if(/(tomato|tomatoes|tomate|tomates|টমেটো|टमाटर|طماطم|トマト)/iu.test(t)) return 'Tomato';
+  if(/(potato|potatoes|আলু|आलू|بطاطس|papa|patata)/iu.test(t)) return 'Potato';
+  if(/(wheat|গম|गेहूं|القمح|trigo|blé)/iu.test(t)) return 'Wheat';
+  if(/(maize|corn|ভুট্টা|मक्का|ذرة|maíz)/iu.test(t)) return 'Maize';
+  if(/(mango|আম|आम|مانجو)/iu.test(t)) return 'Mango';
+  if(/(banana|কলা|केला|موز)/iu.test(t)) return 'Banana';
+  if(/(brinjal|eggplant|বেগুন|बैंगन|باذنجان)/iu.test(t)) return 'Brinjal (Eggplant)';
+  if(/(chili|pepper|মরিচ|मिर्च|فلفل)/iu.test(t)) return 'Chili';
+  if(/(jute|পাট|जूट)/iu.test(t)) return 'Jute';
+  if(/(mustard|সরিষা|सरसों)/iu.test(t)) return 'Mustard';
+  if(/(lentil|pulse|mung|মসুর|মুগ|ডাল|दाल)/iu.test(t)) return 'Lentil & Pulses';
+  return null;
 }
 
 function classifyMsg(n){
   if(n.unclear) return {intent:'unclear',sub:'unclear',crop:null};
-  const t = n.norm;
-  const crop = /(rice|paddy|ধান|ধানের|धान|الأرز|arroz)/iu.test(t)?'Rice (Paddy)':/(tomato|tomate|টমেটো|टमाटर|طماطم)/iu.test(t)?'Tomato':/(potato|আলু|आलू)/iu.test(t)?'Potato':/(wheat|গম|गेहूं)/iu.test(t)?'Wheat':null;
-  if(/^(hello|hi|hey|assalamu\s*alaikum|হ্যালো|আসসালামু\s*আলাইকুম|नमस्ते|hola|مرحبا|السلام\s*عليكم|こんにちは)[!.?،؟।\s]*$/iu.test(t)) return {intent:'greeting',sub:/(assalamu|আসসালামু|السلام)/iu.test(t)?'salam':'std',crop};
-  if(/\b(how\s+are\s+you|who\s+are\s+you|thank\s*you|thanks)\b|(কেমন\s*আছেন|आप\s*कैसे\s*हैं|كيف\s*حالك|cómo\s*estás)/iu.test(t)) return {intent:'conversation',sub:'chat',crop};
-  if(/\b(tell\s+me\s+about\s+crops?|what\s+(is|are)\s+crops?|about\s+crops?)\b|(ফসল\s*সম্পর্কে)/iu.test(t)) return {intent:'agri_info',sub:'overview',crop};
-  if(/(আগা\s*শুকিয়ে|শুকিয়ে\s*যাচ্ছে|dry\s*tips|tip\s*burn)/iu.test(t)) return {intent:'diagnosis',sub:'tip_dry',crop};
-  if(/(yellow|হলুদ|पीले|پیلے|اصفرار|صفراء|أصفر|amarill|黄色)/iu.test(t)) return {intent:'diagnosis',sub:'yellow',crop};
-  if(/\b(take\s*care|care\s*for|how\s+to\s+grow)\b|(cuido|cuidar|mejorar.*cultivo|পরিচর্যা|देखभाल|كيف\s*أعتني)/iu.test(t)) return {intent:'crop_care',sub:'care',crop};
-  if(/\b(bitcoin|crypto|stock\s*market|python\s+script)\b/i.test(t)) return {intent:'unsupported',sub:'offtopic',crop:null};
-  if(/(soil|মাটি|water|irrigation|সেচ|AWD|fertilizer|urea|সার|pest|পোকা|crop|plant|ফসল|ধান|টমেটো)/iu.test(t)) return {intent:'agronomy',sub:'kb',crop};
+  const t = n.norm, crop = detectCrop(t);
+  if(/\b(bitcoin|crypto|stock\s*market|forex|write\s+a\s+(python|javascript|java|c\+\+|sql)\s+(script|code|program)|leetcode|movie\s+review|video\s+game|horoscope)\b/i.test(t))
+    return {intent:'unsupported',sub:'offtopic',crop:null};
+
+  const isId = /\b(who\s+are\s+you|what\s+are\s+you|tell\s+me\s+about\s+(you|yourself|proxima)|about\s+(you|yourself|proxima)|what\s+is\s+(your\s+name|proxima)|your\s+name|what\s+can\s+you\s+do|how\s+(can|do)\s+you\s+(help|work)|can\s+you\s+help(\s+me)?|^help(\s+me)?$|are\s+you\s+(an?\s+ai|real|online|working))\b|(তুমি\s*কে|আপনি\s*কে|তোমার\s*সম্পর্কে|আপনার\s*সম্পর্কে|কী\s*করতে\s*পারো|সাহায্য\s*করুন|tumi\s*ke|तुम\s*कौन\s*हो|अपने\s*बारे\s*में|क्या\s*कर\s*सकते|من\s*أنت|عن\s*نفسك|ماذا\s*تستطيع|quién\s*eres|háblame\s*de\s*ti|qué\s*puedes\s*hacer)/iu.test(t);
+  const isHow = /\b(how\s+are\s+you|how'?s\s+it\s+going|how\s+do\s+you\s+do|what'?s\s+up)\b|(কেমন\s*আছেন|কেমন\s*আছো|কী\s*খবর|kemon\s*achen|kemon\s*acho|आप\s*कैसे\s*हैं|कैसे\s*हो|كيف\s*حالك|cómo\s*estás|comment\s*allez-vous|元気ですか|apa\s*kabar)/iu.test(t);
+  const isAck = /^(thank\s*you|thanks|many\s+thanks|ok|okay|yes|no|nice|great|good|cool|awesome|got\s+it|understood|goodbye|bye|see\s+you|ধন্যবাদ|ঠিক\s*আছে|শুভ\s*রাত্রি|धन्यवाद|شکریہ|شكرا|gracias|merci|ありがとう|terima\s*kasih)[!.?،؟।\s]*$/iu.test(t);
+
+  if(/(আগা\s*শুকিয়ে|শুকিয়ে\s*যাচ্ছে|dry\s*tips|tips?\s*(are\s*)?drying|tip\s*burn|scorched|नोक\s*सूख|جفاف\s*أطراف|puntas\s*secas)/iu.test(t)) return {intent:'diagnosis',sub:'tip_dry',crop};
+  if(/(yellow|chlorosis|pale\s*leaves|হলুদ|पीले|पीलापन|پیلے|اصفرار|صفراء|أصفر|الأصفر|تصفر|amarill|jaunes|amarelas|gelb|黄色|黄化|发黄|menguning|kuning|เหลือง|vàng|पहेंलो|மஞ்சள்|పసుపు|ਪੀਲੇ)/iu.test(t)) return {intent:'diagnosis',sub:'yellow',crop};
+  if(/(brown\s*spot|black\s*spot|spot|spots|lesion|blight|blast|rust|mildew|fungus|fungal|bacterial|দাগ|ব্লাস্ট|ধসা|পাতাপোড়া|धब्बे|झुलसा|بقع|لفحة|manchas|tizón|斑点)/iu.test(t)) return {intent:'diagnosis',sub:'spots_blight',crop};
+  if(/(wilt|wilting|rot|rotting|curl|curling|stunted|dying|sick\s*plant|weak\s*plant|পচন|নেতিয়ে|কুঁকড়ে|মড়ক|রোগ|सड़न|मुरझाना|ذبول|عفن|marchit)/iu.test(t)) return {intent:'diagnosis',sub:'wilting_rot',crop};
+
+  if(/\b(pest|pests|insect|insects|borer|planthopper|hopper|aphid|whitefly|armyworm|caterpillar|mite|thrips|beetle|ipm|neem|pesticide|insecticide|spray)\b|(পোকা|পোকামাকড়|মাজরা|গাছফড়িং|জাব\s*পোকা|লেদা|পামরি|কীটনাশক|कीट|कीड़े|तना\s*छेदक|آفات|حشرات|plaga|insecto|pulgón)/iu.test(t)) return {intent:'pest',sub:'kb',crop};
+  if(/\b(fertilizer|fertiliser|urea|dap|tsp|mop|npk|compost|manure|nitrogen|phosphorus|potassium|potash|zinc|gypsum|top\s*dressing|nutrient)\b|(সার|ইউরিয়া|টিএসপি|ডিএপি|পটাশ|গোবর|কম্পোস্ট|জিংক|दস্তা|उर्वरक|खाद|यूरिया|سماد|يوريا|fertilizante|abono)/iu.test(t)) return {intent:'fertilizer',sub:'kb',crop};
+  if(/\b(irrigation|irrigate|watering|water\s+management|awd|alternate\s*wetting|drip|drainage|waterlogging|waterlogged|drought|moisture)\b|(সেচ|পানি\s*দেওয়া|জলাবদ্ধতা|নিষ্কাশন|খরা|सिंचाई|जलभराव|الري|صرف|riego|regar|drenaje)/iu.test(t)) return {intent:'irrigation',sub:'kb',crop};
+  if(/\b(soil|ph\b|acidity|acidic|alkaline|salinity|saline|organic\s*matter|clay|loam|sandy|lime|liming)\b|(মাটি|মাটির|অম্লতা|লবণাক্ত|জৈব\s*পদার্থ|দোআঁশ|চুন|मिट्टी|मृदा|التربة|ملوحة|suelo|acidez)/iu.test(t)) return {intent:'soil',sub:'kb',crop};
+  if(/\b(weather|rain|rainfall|monsoon|flood|frost|heatwave|heat\s*stress|humidity|temperature|storm|season|winter|summer)\b|(আবহাওয়া|বৃষ্টি|বন্যা|তাপমাত্রা|কুয়াশা|मौसम|बारिश|الطقس|أمطار|clima|lluvia)/iu.test(t)) return {intent:'weather',sub:'kb',crop};
+
+  if(/\b(tell\s+me\s+about\s+(crops?|farming|agriculture|plants)|what\s+(is|are)\s+(a\s+)?(crops?|agriculture|farming)|explain\s+(crops?|agriculture)|about\s+(crops?|farming))\b|(ফসল\s*সম্পর্কে|কৃষি\s*সম্পর্কে|फसल\s*के\s*बारे\s*में|عن\s*المحاصيل|sobre\s*(los\s*)?cultivos)/iu.test(t)) return {intent:'agri_info',sub:'overview',crop};
+  if(/\b(take\s*care|care\s*for|how\s+(to\s+|do\s+i\s+)?(grow|plant|cultivate|improve|maintain|manage)|growing\s+guide|cultivation)\b|(cuido|cuidar|mejorar.*cultivo|cómo\s+cultivar|পরিচর্যা|কীভাবে\s*চাষ|চাষ\s*পদ্ধতি|যত্ন|देखभाल|कैसे\s*उगाएं|كيف\s*أعتني|كيف\s*أزرع)/iu.test(t)) return {intent:'crop_care',sub:'care',crop};
+  if(crop && /\b(tell\s+me\s+about|about|what\s+is|explain|guide|info|tips|grow|care)\b/i.test(t)) return {intent:'crop_care',sub:'care',crop};
+
+  if(isId) return {intent:'conversation',sub:'identity',crop};
+  if(isHow) return {intent:'conversation',sub:'how_are_you',crop};
+  if(isAck) return {intent:'conversation',sub:'thanks',crop};
+  if(/^(hello|hi|hey|yo|greetings|good\s*(morning|afternoon|evening|night)|assalamu\s*alaikum|salam|namaste|hola|buenos\s*días|bonjour|salut|olá|merhaba|halo|hallo|привет|สวัสดี|xin\s*chào|こんにちは|안녕하세요|你好|হ্যালো|হাই|নমস্কার|আসসালামু\s*আলাইকুম|সালাম|नमस्ते|مرحبا|السلام\s*عليكم|أهلا)[!.?،؟।\s]*$/iu.test(t))
+    return {intent:'greeting',sub:/(assalamu|আসসালামু|السلام|salam|সালাম)/iu.test(t)?'salam':'std',crop};
+
+  if(crop) return {intent:'crop_care',sub:'care',crop};
+  if(/\b(crop|crops|plant|plants|leaf|leaves|seed|seeds|sowing|transplant|harvest|yield|farm|farming|agriculture|vegetable|vegetables|fruit|fruits|weed|mulch|rotation|organic)\b|(ফসল|গাছ|পাতা|বীজ|রোপণ|চারা|ফলন|কৃষি|চাষ|সবজি|আগাছা|फसल|पौधे|बीज|खेती|محصول|زراعة|نبات|cultivo|planta|semilla|cosecha)/iu.test(t))
+    return {intent:'agri_info',sub:'overview',crop};
+
   return {intent:'unclear',sub:'unclear',crop:null};
 }
 
-function composeLocalAnswer(lang, cls){
-  const i = cls.intent;
-  if(i==='unclear') return lang==='bn'?'দুঃখিত, আপনার প্রশ্নটি পরিষ্কারভাবে বুঝতে পারিনি। অনুগ্রহ করে একটু খুলে বলুন—আপনি কোন ফসল (যেমন ধান, গম, টমেটো বা আলু) কিংবা কোন সমস্যার বিষয়ে জানতে চাচ্ছেন?':"I didn't quite catch what you meant. Could you share a few more words—for example, which crop you're growing (such as rice, wheat, or tomato) or what problem you're seeing in your field?";
+const CROP_GUIDES_EN = {
+  'Rice (Paddy)':'### Practical Rice (Paddy) Care Guide\n\n- **Seedling & Spacing**: Transplant healthy 20–25 day seedlings shallowly (2–3 cm) in rows (20 × 15–20 cm) with periodic scouting alleyways.\n- **Safe AWD Irrigation**: Allow water in a perforated field tube to drop 15 cm below soil surface before re-irrigating to 3–5 cm—except during flowering, when shallow standing water must be maintained.\n- **Split Nutrition**: Apply TSP/DAP, MOP, gypsum, and zinc at land preparation (keep zinc separate from phosphates), then split urea into 2–3 top-dressings guided by a Leaf Color Chart.\n- **IPM Scouting**: Keep plots weed-free for the first 30–35 days and scout weekly before considering any insecticide.',
+  'Tomato':'### Practical Tomato Care Guide\n\n- **Sunlight & Soil**: Provide 6–8 hours of direct sun and well-drained compost-rich soil (pH 6.0–6.8).\n- **Base Watering**: Water deeply at the stem base in the morning—avoid wetting leaves to prevent early/late blight, and keep moisture steady to prevent blossom-end rot.\n- **Staking & Pruning**: Stake plants 2–3 weeks after transplanting and prune lower leaves touching wet soil.\n- **Balanced Feeding**: Avoid excess early urea; supply adequate potash and calcium during flowering and fruit set.',
+  'Potato':'### Practical Potato Care Guide\n\n- **Certified Tubers & Earthing Up**: Plant disease-free seed tubers in aerated ridges and earth up soil at 25–30 days so tubers never turn green.\n- **Furrow Moisture**: Irrigate lightly along furrows—never flood over ridge tops, which triggers bacterial wilt and rot.\n- **Late Blight Vigilance**: During cool, foggy, humid weather, inspect lower leaves daily for dark water-soaked lesions.',
+  'Wheat':'### Practical Wheat Care Guide\n\n- **Timely Sowing**: Sow certified seed in rows during the optimal cool window to avoid terminal heat stress during grain filling.\n- **Critical Crown Root Irrigation**: Ensure timely light irrigation at Crown Root Initiation (20–25 days after sowing), flowering, and milk stage—avoid waterlogging.\n- **Balanced NPK & Boron**: Apply basal phosphorus, potash, and boron (in deficient soils), with split nitrogen before irrigation.',
+  'Maize':'### Practical Maize Care Guide\n\n- **Raised-Bed Drainage**: Maize is highly sensitive to waterlogging—plant on well-drained ridges or beds with good organic matter.\n- **Split Nitrogen & Zinc**: Apply basal P, K, sulfur, and zinc; side-dress nitrogen at knee-high stage and before tasseling.\n- **Fall Armyworm Watch**: Scout the central leaf whorl weekly for windowpane feeding or frass and use early biological/IPM controls.',
+  'Mango':'### Practical Mango Orchard Care Guide\n\n- **Canopy Pruning & Sanitation**: Prune dead, crossing, and diseased twigs after harvest so sunlight reaches inner branches.\n- **Ring-Basin Nutrition & Irrigation**: Apply compost and balanced NPK in a ring around the drip line after harvest; withhold heavy watering during floral induction, then irrigate steadily from pea-stage fruit set to reduce fruit drop.\n- **Hopper & Anthracnose Watch**: Monitor panicles during humid flowering weather for mango hoppers and powdery mildew/anthracnose.'
+};
+
+function composeLocalAnswer(lang, cls, rawQuery=''){
+  const i = cls.intent, c = cls.crop;
+  if(i==='unclear'){
+    if(lang==='bn') return 'দুঃখিত, আপনার বার্তাটি পরিষ্কারভাবে বুঝতে পারিনি। অনুগ্রহ করে একটু খুলে লিখুন—আপনি কোন ফসল (যেমন ধান, গম, টমেটো, আলু বা আম) বা কোন কৃষি সমস্যার বিষয়ে জানতে চাচ্ছেন?';
+    if(lang==='hi') return 'क्षमा करें, मैं आपका संदेश ठीक से समझ नहीं पाया। कृपया थोड़ा स्पष्ट लिखें—जैसे आप किस फसल (धान, गेहूं, टमाटर, आलू) या समस्या के बारे में पूछना चाहते हैं?';
+    if(lang==='ar') return 'عذراً، لم أفهم رسالتك بوضوح. هل يمكنك التوضيح أكثر—مثل ذكر نوع المحصول أو المشكلة التي تلاحظها في الحقل؟';
+    if(lang==='es') return 'No logré entender bien tu mensaje. ¿Podrías darme un poco más de detalle—por ejemplo, qué cultivo tienes o qué síntoma observas?';
+    return "I didn't quite catch what you meant. Could you share a few more words—for example, which crop you're growing (such as rice, wheat, or tomato) or what question you'd like help with?";
+  }
   if(i==='greeting'){
-    if(lang==='bn') return cls.sub==='salam'?'ওয়ালাইকুম আসসালাম! আমি PROXIMA, আপনার কৃষি AI সহকারী। আজ কীভাবে সাহায্য করতে পারি?':'হ্যালো! আমি PROXIMA, আপনার কৃষি AI সহকারী। আজ কীভাবে সাহায্য করতে পারি?';
+    if(lang==='bn') return cls.sub==='salam'?'ওয়ালাইকুম আসসালাম! আমি PROXIMA, আপনার কৃষি AI সহকারী। ফসল, মাটি, সেচ বা রোগ-পোকা নিয়ে আজ কীভাবে সাহায্য করতে পারি?':'হ্যালো! আমি PROXIMA, আপনার কৃষি AI সহকারী। আজ কীভাবে সাহায্য করতে পারি?';
     if(lang==='hi') return 'नमस्ते! मैं PROXIMA हूँ, आपका कृषि AI सहायक। आज मैं आपकी किस प्रकार सहायता कर सकता हूँ?';
     if(lang==='ar') return cls.sub==='salam'?'وعليكم السلام! أنا PROXIMA، مساعدك الذكي للزراعة. كيف يمكنني مساعدتك اليوم؟':'مرحباً! أنا PROXIMA، مساعدك الذكي للزراعة. كيف يمكنني مساعدتك اليوم؟';
     if(lang==='es') return '¡Hola! Soy PROXIMA, tu asistente agrícola de IA. ¿Cómo puedo ayudarte hoy?';
-    return "Hello! I'm PROXIMA, your agricultural AI assistant. How can I help you today?";
+    return cls.sub==='salam'?"Wa Alaikum Assalam! I'm PROXIMA, your agricultural AI assistant. How can I help you today?":"Hello! I'm PROXIMA, your agricultural AI assistant. How can I help you today?";
   }
-  if(i==='conversation') return "I'm doing well, thank you! How can I help with your crops, soil, or farming questions today?";
-  if(i==='unsupported') return "I'm focused on agriculture—crops, plant health, soil, irrigation, fertilizers, and pest management—so I can't assist directly with non-agricultural topics.";
-  if(i==='agri_info') return '### Understanding Agricultural Crops\n\n**Crops** are plants cultivated by farmers for food, animal feed, fiber, oil, or income:\n- **Cereals & Grains** (*Rice, Wheat, Maize*): Staple food crops requiring timely planting, split nitrogen management, and careful water control during flowering.\n- **Vegetables & Horticulture** (*Tomato, Potato, Brinjal, Chili*): Need well-drained fertile soil, base watering, and weekly scouting.\n- **Pulses & Legumes** (*Lentil, Mungbean*): Enrich soil nitrogen naturally in crop rotations.\n\nWhich specific crop would you like to learn about—for example, **rice, wheat, maize, tomato, or potato**?';
+  if(i==='conversation'){
+    if(cls.sub==='identity'){
+      if(lang==='bn') return '### আমি PROXIMA — আপনার কৃষি AI সহকারী\n\n**PROXIMA (Intelligence Beyond Connectivity)** অন-ডিভাইস লোকাল বুদ্ধিমত্তা ও ক্লাউড AI-এর সমন্বয়ে তৈরি একটি কৃষি প্ল্যাটফর্ম, যা ইন্টারনেট দুর্বল বা অফলাইন থাকলেও কাজ করে।\n\n- **ফসল ও পাতা পর্যবেক্ষণ**: পাতা হলুদ হওয়া, দাগ, ধসা বা পোকার লক্ষণ বিশ্লেষণ (Crop Scanner ও ক্যামেরা সহ)।\n- **চাষাবাদ ও পরিচর্যা**: ধান, গম, ভুট্টা, টমেটো, আলু, সবজি ও ফলের যত্ন।\n- **মাটি, সার ও সেচ**: মাটির pH, সুষম সার (৪আর নীতি) এবং সাশ্রয়ী AWD সেচ পরামর্শ।\n- **বহুভাষিক সহায়তা**: বাংলা, ইংরেজি, হিন্দি, আরবি, স্প্যানিশসহ যেকোনো ভাষায় প্রশ্ন করতে পারেন!';
+      if(lang==='hi') return '### मैं PROXIMA हूँ — आपका कृषि AI सहायक\n\nमैं ऑन-डिवाइस और क्लाउड AI के समन्वय से किसानों को **फसल देखभाल, पत्ती रोग निरीक्षण (Crop Scanner), मिट्टी, उर्वरक (4R), सिंचाई और कीट प्रबंधन (IPM)** में व्यावहारिक मार्गदर्शन देता हूँ—कमज़ोर इंटरनेट या ऑफलाइन स्थिति में भी।';
+      if(lang==='ar') return '### أنا PROXIMA — مساعدك الذكي للزراعة\n\nمنصة زراعية تجمع بين الذكاء المحلي على الجهاز والسحابة لمساعدتك في **فحص أوراق المحاصيل بالكاميرا، تشخيص الاصفرار والأمراض، إدارة التربة والأسمدة والري، ومكافحة الآفات** بعدة لغات حتى بدون إنترنت.';
+      if(lang==='es') return '### Soy PROXIMA — Tu asistente agrícola inteligente\n\nCombino IA en el dispositivo y en la nube para ayudarte con **cuidado de cultivos, escaneo de hojas con cámara, diagnóstico de síntomas, suelos, fertilización, riego eficiente y manejo integrado de plagas**, incluso sin conexión.';
+      return "### About PROXIMA — Intelligence Beyond Connectivity\n\nI'm **PROXIMA**, an adaptive agricultural AI assistant combining **on-device intelligence** and **optional cloud reasoning** so farmers get practical, honest guidance even when connectivity is unreliable.\n\n- **Crop Symptom Inspection**: Diagnose yellowing leaves, tip burn, blight spots, wilting, or pests (or scan a leaf in **Crop Scanner**).\n- **Crop Care Guides**: Step-by-step practices for rice, wheat, maize, tomato, potato, mango, pulses, and vegetables.\n- **Soil, Water & 4R Nutrition**: Soil pH & compost, safe AWD irrigation, and split urea/NPK management.\n- **Global Multilingual Support**: Chat naturally in English, বাংলা, हिन्दी, العربية, Español, or 20+ languages.\n\nWhat crop or farming topic would you like to explore?";
+    }
+    if(cls.sub==='thanks'){
+      if(lang==='bn') return 'আপনাকে অসংখ্য ধন্যবাদ! ফসল, মাটি বা চাষাবাদ নিয়ে যেকোনো সময় প্রশ্ন করতে পারেন।';
+      if(lang==='hi') return 'आपका बहुत धन्यवाद! खेती या फसलों से जुड़ा कोई भी सवाल हो तो कभी भी पूछें।';
+      if(lang==='ar') return 'على الرحب والسعة! يسعدني مساعدتك في أي سؤال زراعي في أي وقت.';
+      if(lang==='es') return '¡Con mucho gusto! Aquí estaré cuando tengas otra consulta del campo.';
+      return "You're very welcome! Feel free to ask anytime you have another crop, soil, or farming question.";
+    }
+    if(lang==='bn') return 'আমি ভালো আছি, ধন্যবাদ! আপনার ফসল, মাটি, সেচ বা উদ্ভিদের স্বাস্থ্য নিয়ে আজ কীভাবে সাহায্য করতে পারি?';
+    if(lang==='hi') return 'मैं बिल्कुल ठीक हूँ, धन्यवाद! आज आपकी फसलों, मिट्टी या सिंचाई से जुड़े किस विषय में मदद करूँ?';
+    if(lang==='ar') return 'أنا بخير، شكراً لك! كيف يمكنني مساعدتك في محاصيلك أو تربتك اليوم؟';
+    if(lang==='es') return '¡Muy bien, gracias! ¿En qué puedo ayudarte hoy con tus cultivos, suelo o riego?';
+    return "I'm doing well, thank you! How can I help with your crops, soil, or farming questions today?";
+  }
+  if(i==='unsupported') return lang==='bn'?'আমি মূলত কৃষি, ফসল পরিচর্যা, মাটি, সেচ, সার এবং উদ্ভিদ স্বাস্থ্য বিষয়ে সহায়তার জন্য তৈরি—তাই কৃষি-বহির্ভূত বিষয়ে উত্তর দিতে পারছি না। ফসল বা চাষাবাদ নিয়ে প্রশ্ন করুন!':"I'm focused on agriculture—crops, plant health, soil, irrigation, fertilizers, and pest management—so I can't assist directly with non-agricultural topics. Feel free to ask any farming or crop question!";
+  if(i==='agri_info'){
+    if(lang==='bn') return '### কৃষি ফসল সম্পর্কে সাধারণ ধারণা\n\nখাদ্য, আঁশ, তেল বা আয়ের জন্য চাষ করা উদ্ভিদগুলোই **ফসল**:\n- **দানা ফসল** (*ধান, গম, ভুট্টা*): সঠিক সময়ে রোপণ, কিস্তিতে ইউরিয়া ও ফুল আসার সময় সুষম সেচ জরুরি।\n- **সবজি ও উদ্যান ফসল** (*টমেটো, আলু, বেগুন, মরিচ, আম*): পানি নিষ্কাশনযুক্ত উর্বর মাটি ও নিয়মিত রোগ-পোকা পর্যবেক্ষণ প্রয়োজন।\n- **ডাল ও তেলবীজ ফসল** (*মসুর, মুগ, সরিষা*): শস্য পর্যায়ে মাটির প্রাকৃতিক নাইট্রোজেন ও উর্বরতা বাড়ায়।\n\nআপনি কোন নির্দিষ্ট ফসল সম্পর্কে জানতে চান—যেমন **ধান, গম, ভুট্টা, টমেটো নাকি আলু**?';
+    return '### Understanding Agricultural Crops\n\n**Crops** are plants cultivated by farmers for food, animal feed, fiber, oil, or income:\n- **Cereals & Grains** (*Rice, Wheat, Maize*): Staple food crops requiring timely planting, split nitrogen management, and careful water control during flowering.\n- **Vegetables & Fruit Crops** (*Tomato, Potato, Brinjal, Chili, Mango*): High-value crops needing well-drained fertile soil, base watering, and weekly pest/blight scouting.\n- **Pulses, Oilseeds & Fiber** (*Lentil, Mungbean, Mustard, Jute*): Fix atmospheric nitrogen and break pest cycles in crop rotations.\n\nWhich specific crop would you like to learn about—for example, **rice, wheat, maize, tomato, potato, or mango**?';
+  }
   if(i==='crop_care'){
-    if(lang==='es'&&cls.crop==='Tomato') return '### Cómo cuidar tus plantas de tomate\n\n- **Luz solar y suelo**: 6 a 8 horas de sol directo y suelo suelto con buen drenaje y compost (pH 6.0–6.8).\n- **Riego en la base**: Riega al pie del tallo por la mañana evitando mojar las hojas para prevenir tizón.\n- **Tutorado y poda**: Coloca tutores y retira hojas bajas que toquen el suelo húmedo.\n- **Nutrición equilibrada**: Aporta potasio y calcio durante la floración y el cuajado.';
-    return '### Practical Tomato & Crop Care Guide\n\n- **Sunlight & Soil**: Choose a sunny plot (6–8 hrs daylight) with well-drained compost-enriched soil.\n- **Base Watering**: Water deeply at the stem base in the morning—avoid wetting foliage to prevent blight.\n- **Staking & Balanced Feeding**: Stake stems upright, prune lower leaves touching wet soil, and balance nitrogen with potash and calcium.';
+    if(lang==='es'&&c==='Tomato') return '### Cómo cuidar tus plantas de tomate\n\n- **Luz solar y suelo**: 6 a 8 horas de sol directo y suelo suelto con buen drenaje y compost (pH 6.0–6.8).\n- **Riego en la base**: Riega al pie del tallo por la mañana evitando mojar las hojas para prevenir tizón.\n- **Tutorado y poda**: Coloca tutores y retira hojas bajas que toquen el suelo húmedo.\n- **Nutrición equilibrada**: Aporta potasio y calcio durante la floración y el cuajado.';
+    if(lang==='bn') return `### ${c||'ফসলের'} সঠিক পরিচর্যা ও ফলন বৃদ্ধির করণীয়\n\n- **মাটি ও জৈব সার**: জমি তৈরির সময় পচা গোবর বা কম্পোস্ট মেশান এবং পানি নিষ্কাশনের নালা রাখুন।\n- **সঠিক দূরত্ব ও রোপণ**: আলো-বাতাস চলাচলের জন্য লাইনে সঠিক দূরত্বে রোপণ করুন এবং প্রথম ৩০ দিন আগাছামুক্ত রাখুন।\n- **পরিমিত সেচ ও সুষম সার**: ইউরিয়া একসাথে না দিয়ে ২–৩ কিস্তিতে দিন এবং পটাশ ও জিংক সারের ভারসাম্য রাখুন।\n- **নিয়মিত পর্যবেক্ষণ (IPM)**: সপ্তাহে অন্তত একবার পাতার নিচের দিক ও গোড়া পরীক্ষা করুন।`;
+    if(c && CROP_GUIDES_EN[c]) return CROP_GUIDES_EN[c];
+    return `### Practical Care Guide for ${c||'Your Crops'}\n\n- **Healthy Soil & Drainage**: Mix well-decomposed compost before planting and ensure excess rainwater drains freely from the root zone.\n- **Proper Row Spacing**: Plant at recommended spacing so sunlight and morning air dry the canopy quickly.\n- **Stage-Matched Watering**: Water at the base in the morning and protect moisture during flowering and fruit/grain filling.\n- **Balanced 4R Nutrition & IPM**: Combine basal phosphorus/potash with split nitrogen doses, and scout weekly before spraying.`;
   }
-  if(i==='diagnosis'&&cls.sub==='tip_dry') return '### ধানের পাতার আগা শুকিয়ে যাওয়ার সম্ভাব্য কারণ ও করণীয়\n\n- **ব্যাকটেরিয়াল লিফ ব্লাইট বা পাতাপোড়া রোগ (BLB)**: পাতার আগা ও কিনারা বরাবর ঢেউ খেলানো হলুদাভ রেখা তৈরি হয়ে দ্রুত খড়ের মতো শুকিয়ে যায়।\n- **পটাশ (MOP) সারের ঘাটতি**: নিচের পুরনো পাতার আগা ও কিনারা তামাটে-বাদামি হয়ে শুকায়।\n- **পামরি পোকা বা পানির ঘাটতি**: পাতার সবুজ অংশ কুরে খাওয়া বা মাটির লবণাক্ততা।\n\n**করণীয়:** পাতাপোড়া সন্দেহ হলে ইউরিয়া উপরি প্রয়োগ সাময়িক বন্ধ রাখুন, অতিরিক্ত পানি সরিয়ে দিন, পটাশ সারের ঘাটতি পূরণ করুন এবং স্থানীয় কৃষি কর্মকর্তার পরামর্শ নিন।';
-  if(i==='diagnosis'&&cls.sub==='yellow'){
+  if(i==='diagnosis'){
+    if(cls.sub==='tip_dry') return lang==='bn'?'### ধানের / ফসলের পাতার আগা শুকিয়ে যাওয়ার সম্ভাব্য কারণ ও করণীয়\n\n- **ব্যাকটেরিয়াল লিফ ব্লাইট বা পাতাপোড়া রোগ (BLB)**: পাতার আগা ও কিনারা বরাবর ঢেউ খেলানো হলুদাভ রেখা তৈরি হয়ে দ্রুত খড়ের মতো শুকিয়ে যায়।\n- **পটাশ (MOP) সারের ঘাটতি**: নিচের পুরনো পাতার আগা ও কিনারা তামাটে-বাদামি হয়ে শুকায়।\n- **পামরি পোকা বা পানির ঘাটতি**: পাতার সবুজ অংশ কুরে খাওয়া বা মাটির লবণাক্ততা।\n\n**করণীয়:** পাতাপোড়া সন্দেহ হলে ইউরিয়া উপরি প্রয়োগ সাময়িক বন্ধ রাখুন, অতিরিক্ত পানি সরিয়ে দিন, পটাশ ঘাটতি পূরণ করুন এবং স্থানীয় কৃষি কর্মকর্তার পরামর্শ নিন।':`### Possible Causes of Leaf Tips Drying Up${c?' in '+c:''}\n\n- **Bacterial Leaf Blight (BLB)**: Water-soaked yellowish stripes along leaf tips and wavy margins rapidly dry into straw-colored tissue.\n- **Potassium (MOP) Deficiency**: Older lower leaves turn yellow-bronze and scorch from the tip downward.\n- **Moisture Stress or Salinity**: Dry root zones or saline irrigation water cause crisp brown tip burn.\n\n**Recommended Next Steps:** Pause extra urea top-dressing if blight is suspected, check soil moisture and potash balance, and consult a local agricultural extension officer.`;
+    if(cls.sub==='spots_blight') return lang==='bn'?'### পাতায় দাগ বা ধসা (Blight / Blast) রোগের সম্ভাব্য কারণ ও করণীয়\n\n- **ছত্রাকজনিত দাগ বা ব্লাস্ট/লেট ব্লাইট**: আর্দ্র ও মেঘলা আবহাওয়ায় পাতায় বাদামি বা কালচে ভেজা দাগ দ্রুত ছড়াতে পারে।\n- **ব্যাকটেরিয়াল দাগ**: পাতার কিনারা বা শিরার পাশে পানিতে ভেজা হলুদাভ ঘা দেখা যায়।\n\n**করণীয়:** আক্রান্ত পাতা সরিয়ে ফেলুন, বিকেলে পাতার ওপর পানি ছিটানো ও অতিরিক্ত ইউরিয়া বন্ধ রাখুন এবং ছত্রাকনাশক দেওয়ার আগে স্থানীয় কৃষি কর্মকর্তার পরামর্শে রোগটি নিশ্চিত করুন।':`### Possible Causes of Leaf Spots & Blight${c?' in '+c:''}\n\n- **Fungal Blight or Blast**: Oval brown/dark lesions (often with yellow halos or diamond centers in rice, or dark water-soaked patches in potato/tomato) favored by high humidity and prolonged leaf wetness.\n- **Bacterial Leaf Spot / Blight**: Angular or marginal water-soaked streaks following wind and rain.\n\n**Recommended Next Steps:** Avoid overhead evening watering, pause heavy nitrogen top-dressing, remove severely infected lower leaves, and verify fungal vs. bacterial cause with a local extension officer before spraying.`;
+    if(cls.sub==='wilting_rot') return lang==='bn'?'### গাছ নেতিয়ে পড়া, পাতা কুঁকড়ানো বা শিকড় পচার সম্ভাব্য কারণ\n\n- **জলাবদ্ধতা বা শিকড়/গোড়া পচা**: মাটিতে পানি জমে অক্সিজেন কমে গেলে শিকড় কালচে হয়ে পচে যায়।\n- **ব্যাকটেরিয়াল বা ছত্রাকজনিত উইল্ট**: মাটি ভেজা থাকলেও দুপুরে গাছ হঠাৎ নেতিয়ে পড়ে।\n- **পাতা কুঁকড়ানো (সাদা মাছি / জাব পোকা / ভাইরাস)**: কচি পাতা ওপর বা নিচের দিকে কুঁকড়ে যায়।\n\n**করণীয়:** দ্রুত পানি নিষ্কাশন নিশ্চিত করুন, পাতার নিচে সাদা মাছি বা জাব পোকা পরীক্ষা করুন এবং আক্রান্ত গাছ সরিয়ে স্থানীয় কৃষি কর্মকর্তার পরামর্শ নিন।':`### Possible Causes of Wilting, Root Rot, or Leaf Curling${c?' in '+c:''}\n\n- **Waterlogging or Root/Collar Rot**: Stagnant water starves roots of oxygen, turning them dark and soft.\n- **Vascular Wilt (Bacterial/Fungal)**: Sudden daytime wilting even when soil is moist (common in tomato, potato, and brinjal).\n- **Sap-Sucking Vectors (Whitefly, Aphids, Thrips, Mites)**: Cause upward/downward leaf curling and transmit viral curl diseases.\n\n**Recommended Next Steps:** Check drainage and inspect one root system plus leaf undersides for tiny insects; rogue severely virus-curled plants and consult your local extension officer.`;
     if(lang==='bn') return '### ধানের / ফসলের পাতা হলুদ হওয়ার সম্ভাব্য কারণ ও করণীয়\n\n- **নিচের পুরনো পাতা আগে হালকা হলুদ হলে**: সাধারণত **নাইট্রোজেনের ঘাটতির** সম্ভাব্য লক্ষণ (LCC চার্ট দেখে কিস্তিতে ইউরিয়া দিন)।\n- **উপরের কচি পাতা হলুদাভ বা সাদাটে হলে**: **দস্তা (জিংক), সালফার বা আয়রন ঘাটতি** কিংবা জলাবদ্ধতার লক্ষণ হতে পারে।\n- **পাতার কিনারা হলুদ হয়ে শুকালে**: **পটাশ ঘাটতি** বা **ব্যাকটেরিয়াল পাতাপোড়া** রোগের প্রাথমিক লক্ষণ হতে পারে।\n\n**পরবর্তী করণীয়:** ক্ষেতের ১০–১৫টি গোছা ও শিকড় পরীক্ষা করুন এবং পাতায় দাগ থাকলে যাচাই ছাড়া অতিরিক্ত ইউরিয়া দেবেন না।';
     if(lang==='hi') return '### फसल के पत्ते पीले पड़ने के संभावित कारण\n\n- **नीचे की पुरानी पत्तियों का पहले पीला होना**: प्रायः **नाइट्रोजन की कमी**।\n- **ऊपर की नई पत्तियों का हल्का पीला होना**: **जिंक, सल्फर या आयरन की कमी** या जलभराव।\n\n**सुझाव:** खेत में जड़ों और जल निकासी की जाँच करें तथा धब्बे दिखने पर अधिक यूरिया न डालें।';
     if(lang==='ar') return '### الأسباب المحتملة لاصفرار أوراق النبات\n\n- **اصفرار الأوراق السفلية المسنة أولاً**: غالباً ما يشير إلى **نقص النيتروجين**.\n- **اصفرار الأوراق العلوية الحديثة**: علامة محتملة على **نقص الحديد أو الزنك أو الكبريت** أو سوء الصرف.\n\n**الخطوة التالية:** افحص رطوبة التربة وسلامة الجذور قبل إضافة أي سماد واستشر المرشد الزراعي المحلي.';
     if(lang==='es') return '### Posibles causas por las que las hojas están amarillas\n\n- **Hojas inferiores viejas amarillas**: Posible **deficiencia de nitrógeno**.\n- **Hojas superiores jóvenes pálidas**: Posible **falta de hierro, azufre o zinc** o mal drenaje.\n\n**Próximos pasos:** Revise raíces y drenaje antes de aplicar fertilizante adicional.';
-    return '### Possible Causes of Yellowing Leaves'+(cls.crop?' in '+cls.crop:'')+'\n\n- **Older lower leaves turning pale yellow-green first**: Often suggests **nitrogen deficiency** (check with a Leaf Color Chart before split urea).\n- **Younger upper leaves pale yellow or whitish**: Possible signs of **zinc, sulfur, or iron deficiency**, or root waterlogging.\n- **Yellowing along tips and margins**: May suggest **potassium shortage** or early **bacterial leaf blight**.\n\n**Recommended Next Steps:** Inspect 10–15 plants and check root health (firm white vs dark rotted). Avoid heavy urea if wet blight lesions are present; consult your local agricultural extension officer.';
+    return '### Possible Causes of Yellowing Leaves'+(c?' in '+c:'')+'\n\n- **Older lower leaves turning pale yellow-green first**: Often suggests **nitrogen deficiency** (check with a Leaf Color Chart before split urea).\n- **Younger upper leaves pale yellow or whitish**: Possible signs of **zinc, sulfur, or iron deficiency**, or root waterlogging.\n- **Yellowing along tips and margins**: May suggest **potassium shortage** or early **bacterial leaf blight**.\n\n**Recommended Next Steps:** Inspect 10–15 plants and check root health (firm white vs dark rotted). Avoid heavy urea if wet blight lesions are present; consult your local agricultural extension officer.';
   }
-  const a = KNOWLEDGE_ARTICLES[0];
+
+  const catMap = {irrigation:'Water',soil:'Soil',fertilizer:'Fertilizer',pest:'Pest Management',weather:'Sustainable Agriculture'};
+  const targetCat = catMap[i]||'';
+  const qLow = (rawQuery||'').toLowerCase();
+  const scored = KNOWLEDGE_ARTICLES.map(a=>{
+    let sc = a.cat===targetCat?5:0;
+    for(const w of qLow.split(/\W+/)) if(w.length>2 && (a.title+a.summary+a.cat+a.crops).toLowerCase().includes(w)) sc+=2;
+    return {a,sc};
+  }).sort((x,y)=>y.sc-x.sc);
+  const a = scored[0]?.a || KNOWLEDGE_ARTICLES[0];
   return `### ${lang==='bn'?a.titleBn:a.title}\n\n${a.summary}\n\n`+a.practices.map(p=>`- ${p}`).join('\n')+`\n\n> ${a.caution}`;
 }
 
@@ -910,7 +1059,7 @@ async function sendAssistantMsg(text, img){
       persist(); renderMain(); return;
     }catch{}
   }
-  let replyText = composeLocalAnswer(langObj.code,cls);
+  let replyText = composeLocalAnswer(langObj.code,cls,norm.norm||text);
   if(img){
     const m = await scanPixels(img);
     replyText = `### On-Device Crop Image Observation\n\nColorimetric pixel scan measured **${m.green}% healthy green**, **${m.yellow}% yellowing**, and **${m.brown}% brown/lesion** area.\n\n- **Possible Causes:** ${m.yellow>=18?'Possible signs of nitrogen or micronutrient chlorosis / root moisture stress.':'Visible leaf tissue is predominantly green; inspect leaf undersides during field scouting.'}\n- **Next Steps:** Inspect 10–15 plants across the plot and consult a local extension officer before chemical sprays.`;
