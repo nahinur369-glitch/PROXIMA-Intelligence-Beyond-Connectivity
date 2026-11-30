@@ -1,123 +1,41 @@
-Conversation Log
-you have to use firebase api plz and add voice on ai aiistance and firebase ai not configuard plz configuard it and in login system usg continue with google and give a another option name continue with google or continue as a guest plz change it 
 
-I have updated PROXIMA on http://localhost:5173/ (and synced proxima-standalone.html / proxima-github.html) with all of your requested changes:
-
-1. Login System: Continue with Google & Continue as a Guest
-Updated AuthModal.tsx, authService.ts, TopBar.tsx, and Sidebar.tsx:
-Continue with Google: Uses official Firebase Authentication (GoogleAuthProvider + signInWithPopup).
-Continue as a Guest: Uses official Firebase Anonymous Auth (signInAnonymously) when your Firebase project is connected, and works immediately offline/locally even before Firebase keys are added (updating the header & sidebar badge to Guest).
-2. Multilingual Voice on AI Assistant
-Created voiceService.ts and upgraded AssistantView.tsx, DashboardView.tsx, and firebaseAILogic.ts:
-Voice Input (Mic button): Speak in English, বাংলা, हिन्दी, العربية, اردو, Español, 日本語, or any of the 18+ supported languages (with live interim transcript, plus multimodal audio recording fallback sent directly to Firebase AI Logic Gemini).
-Voice Read-Aloud (Listen / Stop button): Every AI Assistant reply now has a speaker button that reads the answer aloud in its detected language.
-Auto-Voice Reply Toggle: Optional hands-free toggle right above the chat box so PROXIMA speaks replies automatically.
-3. Official Firebase API Only & How to Turn Firebase AI: Not Configured Into Verified
-Removed the old non-Firebase server-proxy card from SettingsView.tsx so PROXIMA uses only the official Firebase Web SDK (firebase/ai, firebase/auth, firebase/firestore, firebase/app-check, firebase/remote-config).
-Why it currently says Not Configured: Every Firebase project (apiKey, projectId, appId) belongs to your personal Google account—putting a fake key would fail real Gemini & Google Login calls. I added a 1-Step Setup parser (firebaseClient.ts) so you can activate it in ~30 seconds:
-Go to https://console.firebase.google.com → open or create a project → click AI Logic (enable Gemini Developer API) & Authentication (enable Google + Anonymous).
-In Project Settings → Your apps → Web (</>), copy the const firebaseConfig = { ... }; block.
-Click Firebase AI: Not Configured in the top bar of http://localhost:5173/, paste that whole block into 1-Step Setup, and click Connect & Enable Firebase AI (or paste your firebaseConfig right here in chat and I will write .env for you immediately!).
-
-Want me to create and configure your Firebase project automatically? You can add the official Firebase plugin from the card below, sign into your Google account, and ask me to set up your Firebase project and .env automatically:
-
-Prototype, build & run modern apps that users love with Firebase's backend, AI, and operational infrastructure.
-
-Thanks for adding the Firebase plugin! I am now installing and checking firebase-tools@latest in the background so we can authenticate and configure your live Firebase project—I will continue as soon as it finishes.
-
-1 question
-
-Firebase CLI v15.37.0 is ready! How would you like me to configure your Firebase project and enable Firebase AI Logic?
-
-(Recommended) Create a new Firebase project for PROXIMA (opens Google login in your browser)
-
-Please complete this quick 1-time Google sign-in so I can create your PROXIMA Firebase project and enable Firebase AI Logic automatically:
-
-Click this official Firebase Sign-In link:
-Sign in to Firebase CLI with Google
-Confirm the Session ID shown on screen matches 227C7 and approve Google access.
-Copy the authorization code Firebase gives you and paste it here in chat—I will take care of creating the project, enabling Firebase AI Logic + Google/Guest Auth, and configuring .env automatically!
-Firebase CLI OAuth sign-in failed with this error: "An OAuth error occurred during sign in." The Firebase sign-in page recommends `firebase login --no-localhost`.
-
-Please retry Firebase authentication using the appropriate non-localhost OAuth flow for your remote environment. Do not restart the entire application or delete any files. Preserve the existing PROXIMA implementation and changed files. If authentication still fails, provide a manual Firebase Console setup alternative and continue developing the application without blocking on Firebase.
-
-Your live PROXIMA server (http://localhost:5173/) and all upgraded files (AuthModal.tsx, AssistantView.tsx, voiceService.ts, SettingsView.tsx, firebase.json, and proxima-standalone.html) are completely preserved and running without interruption.
-
-Option A — Fresh firebase login --no-localhost Session (Open in External Browser)
-
-Why the previous sign-in failed: Opening the link inside the IDE's built-in webview tab causes Google OAuth to reject the embedded browser ("An OAuth error occurred during sign in"). You must copy and paste the URL into external Chrome, Edge, or Firefox.
-
-I generated a fresh --no-localhost session (Session ID: CA678):
-
-Copy and paste this URL into your external Chrome or Edge browser (do not click it inside the IDE tab):
-https://auth.firebase.tools/login?code_challenge=mho74VUc1KtBZt4eFbkKjcTHRXwJhafxgmauAOq6waI&session=ca678658-f917-47e9-8bf1-a855fb887762&attest=J4p6nvGJHJF9YKk-8NX4EKBHhoXwo9weWVY1kHeW_ec
-Confirm Session ID CA678, approve Google access, and paste the returned <authorizationCode> here in chat—I will run npx -y firebase-tools@latest login <code> and provision everything automatically.
-Option B — Manual Firebase Console Setup (No CLI Needed — Instant 1-Paste)
-
-If auth.firebase.tools still blocks in your network/browser, skip the CLI completely and connect via Firebase Console in ~60 seconds:
-
-Open https://console.firebase.google.com in Chrome/Edge and click Create a project (e.g., proxima-agri-ai).
-Register Web App: On Project Overview, click </> (Web) → name it PROXIMA Web → copy the const firebaseConfig = { ... }; block.
-Enable Firebase AI Logic: In the left menu, click AI Logic → Get started → enable Gemini Developer API (free tier available).
-Enable Google & Guest Sign-In: Go to Build → Authentication → Get started → Sign-in method and enable:
-Google (choose your email and click Save)
-Anonymous (for Continue as a Guest cloud sessions)
-(Confirm localhost is listed under Authentication → Settings → Authorized domains.)
-Enable Cloud Firestore (Optional Cloud Sync): Go to Build → Firestore Database → Create database → paste the rules from firestore.rules under the Rules tab and click Publish.
-Connect PROXIMA in 1 Step:
-On http://localhost:5173/, click Firebase AI: Not Configured in the top bar (or open Settings), paste the entire const firebaseConfig = { ... }; block into 1-Step Setup, and click Connect & Enable Firebase AI — or paste that firebaseConfig block here in chat and I will write .env for you.
-App Continues Working Right Now Without Blocking
-
-Even before connecting Firebase Console:
-
-Continue as a Guest works immediately on http://localhost:5173/
-Voice Input (Mic), Listen / Stop Read-Aloud, and Auto-Voice Reply work in AI Assistant
-Crop Scanner (upload, replace, live camera, sample specimens), Offline Knowledge Base, Live Weather, and all 18+ languages (including RTL) are active and ready to use. Let me know what feature you'd like to refine or expand next!
-4/0AUn6Hd9NSVz4aAGZt0Cf5vdpDxo-_tCv5rcNxv9BZQyLHktcUrDqyzXkt1C4ZnLSWP8AOQ
-
-Testing live gemini-3.8-flash inference with your registered localhost App Check token on proxima-18589—waiting a moment for the response.
-
-plz give me the html code for this 
-Working
-
-async function toggleBookmark(articleId){
-  const art = KNOWLEDGE_ARTICLES.find(a=>a.id===articleId); if(!art) return;
-  const exists = state.bookmarks.some(b=>b.id===articleId);
-  if(exists){
-    state.bookmarks = state.bookmarks.filter(b=>b.id!==articleId);
-    if(fbDb && fbMods && state.auth.user){ try{ await fbMods.fsMod.deleteDoc(fbMods.fsMod.doc(fbDb,'users',state.auth.user.uid,'savedCrops',articleId)); }catch{} }
-  } else {
-    const item = {id:art.id, title:art.title, cat:art.cat, savedAt:Date.now()};
-    state.bookmarks.unshift(item);
-    if(fbDb && fbMods && state.auth.user){ try{ await fbMods.fsMod.setDoc(fbMods.fsMod.doc(fbDb,'users',state.auth.user.uid,'savedCrops',articleId), {...item, userId:state.auth.user.uid}); }catch{} }
-  }
-  persist(); renderMain();
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0B241B" />
+<title>PROXIMA — Intelligence Beyond Connectivity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Noto+Naskh+Arabic:wght@400..700&family=Noto+Sans+Bengali:wght@400..700&family=Noto+Sans+Devanagari:wght@400..700&family=Noto+Sans+JP:wght@400..700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --forest-deep:#123B2A; --forest-dark:#0B241B; --green-fresh:#77B84A;
+  --sage:#E7EFE5; --offwhite:#F7F8F3; --surface:#FFFFFF; --surface-subtle:#F2F5EE;
+  --charcoal:#18251E; --text-secondary:#43564B; --text-muted:#687A6F;
+  --border-subtle:rgba(18,59,42,0.12); --border-strong:rgba(18,59,42,0.24);
+  --amber-bg:#FBF5E6; --amber-border:#E5CE93; --amber-text:#6E4F10;
+  --danger-bg:#FDF1F0; --danger-border:#E8B8B4; --danger-text:#8A2C24;
+  --sidebar-width:256px; --sidebar-collapsed-width:72px;
+  --font-display:'Fraunces',Georgia,serif;
+  --font-body:'DM Sans','Noto Sans Bengali','Noto Sans Devanagari','Noto Naskh Arabic','Noto Sans JP',system-ui,sans-serif;
+  --base-font-size:15.5px; --radius-sm:8px; --radius-md:12px; --radius-lg:18px;
+  --fast:160ms cubic-bezier(0.2,0,0,1);
 }
-
-async function translateActiveGuide(articleId){
-  const art = KNOWLEDGE_ARTICLES.find(a=>a.id===articleId);
-  if(!art || !fbAi || !fbMods || state.kbTranslating) return;
-  state.kbTranslating = true; renderMain();
-  try{
-    const {aiMod} = fbMods; const S = aiMod.Schema;
-    const langObj = getLang(state.settings.uiLang);
-    const m = aiMod.getGenerativeModel(fbAi, {
-      model: state.fb.model || 'gemini-2.5-flash',
-      generationConfig: {responseMimeType:'application/json', responseSchema:S.object({properties:{title:S.string(),summary:S.string(),practices:S.array({items:S.string()}),caution:S.string()}})}
-    });
-    const r = await m.generateContent(`Translate this agricultural guide accurately into ${langObj.name} (${langObj.native}): ${JSON.stringify({title:art.title,summary:art.summary,practices:art.practices,caution:art.caution})}`);
-    state.kbTranslations[`${art.id}:${state.settings.uiLang}`] = JSON.parse(r.response.text());
-  }catch(e){ alert('Translation error: '+e.message); }
-  state.kbTranslating = false; renderMain();
-}
-
-function toggleCompare(id){state.compareIds=state.compareIds.includes(id)?state.compareIds.filter(x=>x!==id):[...state.compareIds.slice(-1),id];renderMain();}
-function renderAll(){renderChrome();renderMain();}
-window.addEventListener('online',()=>{state.isOnline=true;refreshWeather();renderAll();});
-window.addEventListener('offline',()=>{state.isOnline=false;state.weather=null;renderAll();});
-renderAll();
-refreshWeather();
-if(state.fb.apiKey && state.fb.projectId) initFirebasePlatform(state.fb).then(()=>renderAll()).catch(()=>{});
-</script>
-</body>
-</html>
+html[data-font-scale='large']{--base-font-size:17.5px}
+html[data-font-scale='xlarge']{--base-font-size:19.5px}
+html[data-high-contrast='true']{--border-subtle:rgba(11,36,27,0.38);--border-strong:rgba(11,36,27,0.65);--text-secondary:#18251E;--text-muted:#2B3D33}
+html[data-reduced-motion='true'] *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--offwhite);color:var(--charcoal);font-family:var(--font-body);font-size:var(--base-font-size);line-height:1.58;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{color:var(--charcoal);line-height:1.25;letter-spacing:-0.015em}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+button{cursor:pointer}
+svg.ic{width:17px;height:17px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+.row{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.between{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.stack{display:grid;gap:.9rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.85rem}
+.subcard{background:var(--offwhite);padding:.85rem .95rem;border-radius:8px;border:1px solid var(--border-subtle)}
